@@ -1,0 +1,14 @@
+scene_id:
+title:
+emotion:
+location:
+characters:
+conflict:
+story_purpose:
+visual_language:
+links:
+  # Typed DAG edges to other scenes — see engines/scene-graph.md for the
+  # full edge-type list and traversal rules. Omit entirely for a scene
+  # with no outgoing links yet (e.g. an unresolved branch point).
+  # - target: <scene_id>
+  #   type: precedes | causes | branches_from | mirrors | resolves

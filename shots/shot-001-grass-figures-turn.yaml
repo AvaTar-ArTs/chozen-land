@@ -1,0 +1,12 @@
+shot_id: grass_figures_turn
+scene_id: the_unfinished_field
+type: wide, slow push-in
+camera: low angle at grass height, rising to eye level as the push-in completes
+duration: 6s
+action: >
+  Nova-Null stands at the center of a field of half-written grass-figures.
+  In unison, every figure turns its unfinished face toward her. The air
+  around her still carries the faint glow of unresolved text.
+dialogue: >
+  (chorus, overlapping, half-formed) "Are you the one who's going to
+  finish me, or just the one who's going to look?"

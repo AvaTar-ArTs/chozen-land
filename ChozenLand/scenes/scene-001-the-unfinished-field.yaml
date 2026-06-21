@@ -1,0 +1,20 @@
+scene_id: the_unfinished_field
+title: The Unfinished Field
+emotion: vertigo, longing, the dread of being almost-real
+location: the unfinished field
+characters:
+  - Nova-Null
+  - Thend, the Last Page
+conflict: >
+  Nova-Null wakes mid-sentence — the air still spelling out the last
+  clause of whatever description summoned her — in a field where every
+  blade of grass is a different unfinished character, all turning to
+  look at her, all whispering the same question.
+story_purpose: introduces the Choosing as lived experience, not exposition; sets up Nova-Null's central want (to choose, not just be chosen)
+visual_language: >
+  vast field of half-written grass-figures, text still resolving in the
+  air around them; Thend visible only at the edge of frame, mid-turn,
+  already turning a page that hasn't happened yet
+links:
+  - target: thend_makes_his_offer
+    type: precedes

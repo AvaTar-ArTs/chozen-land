@@ -1,0 +1,5440 @@
+--- [user] ---
+You said
+---
+
+name: baoyu-comic
+
+description: "Knowledge comics (知识漫画): educational, biography, tutorial."
+
+version: 1.56.1
+
+author: 宝玉 (JimLiu)
+
+license: MIT
+
+platforms: [linux, macos, windows]
+
+metadata:
+
+hermes:
+
+tags: [comic, knowledge-comic, creative, image-generation]
+
+homepage: https://github.com/JimLiu/baoyu-skills#baoyu-comic
+
+---
+
+
+
+# Knowledge Comic Creator
+
+
+
+Adapted from [baoyu-comic](https://github.com/JimLiu/baoyu-skills) for Hermes Agent's tool ecosystem.
+
+
+
+Create original knowledge comics with flexible art style × tone combinations.
+
+
+
+## When to Use
+
+
+
+Trigger this skill when the user asks to create a knowledge/educational comic, biography comic, tutorial comic, or uses terms like "知识漫画", "教育漫画", or "Logicomix-style". The user provides content (text, file path, URL, or topic) and optionally specifies art style, tone, layout, aspect ratio, or language.
+
+
+
+## Reference Images
+
+
+
+Hermes' `image_generate` tool is **prompt-only** — it accepts a text prompt and an aspect ratio, and returns an image URL. It does **NOT** accept reference images. When the user supplies a reference image, use it to **extract traits in text** that get embedded in every page prompt:
+
+
+
+**Intake**: Accept file paths when the user provides them (or pastes images in conversation).
+
+- File path(s) → copy to `refs/NN-ref-{slug}.{ext}` alongside the comic output for provenance
+
+- Pasted image with no path → ask the user for the path via `clarify`, or extract style traits verbally as a text fallback
+
+- No reference → skip this section
+
+
+
+**Usage modes** (per reference):
+
+
+
+| Usage | Effect |
+
+|-------|--------|
+
+| `style` | Extract style traits (line treatment, texture, mood) and append to every page's prompt body |
+
+| `palette` | Extract hex colors and append to every page's prompt body |
+
+| `scene` | Extract scene composition or subject notes and append to the relevant page(s) |
+
+
+
+**Record in each page's prompt frontmatter** when refs exist:
+
+
+
+```yaml
+
+references:
+
+- ref_id: 01
+
+filename: 01-ref-scene.png
+
+usage: style
+
+traits: "muted earth tones, soft-edged ink wash, low-contrast backgrounds"
+
+```
+
+
+
+Character consistency is driven by **text descriptions** in `characters/characters.md` (written in Step 3) that get embedded inline in every page prompt (Step 5). The optional PNG character sheet generated in Step 7.1 is a human-facing review artifact, not an input to `image_generate`.
+
+
+
+## Options
+
+
+
+### Visual Dimensions
+
+
+
+| Option | Values | Description |
+
+|--------|--------|-------------|
+
+| Art | ligne-claire (default), manga, realistic, ink-brush, chalk, minimalist | Art style / rendering technique |
+
+| Tone | neutral (default), warm, dramatic, romantic, energetic, vintage, action | Mood / atmosphere |
+
+| Layout | standard (default), cinematic, dense, splash, mixed, webtoon, four-panel | Panel arrangement |
+
+| Aspect | 3:4 (default, portrait), 4:3 (landscape), 16:9 (widescreen) | Page aspect ratio |
+
+| Language | auto (default), zh, en, ja, etc. | Output
+
+--- [assistant] ---
+This looks like the header and capability specification for the **baoyu-comic Knowledge Comic Creator** skill from the baoyu-skills ecosystem.
+
+A few observations from an AI workflow / agent-engineering perspective:
+
+🧩 What it actually is
+
+This is not merely a prompt.
+
+It's a structured workflow specification that defines:
+
+1. Input handling
+   - Text
+   - URLs
+   - Documents
+   - Topics
+   - Reference images
+
+2. Artistic controls
+   - Style
+   - Tone
+   - Layout
+   - Aspect ratio
+   - Language
+
+3. Multi-stage production pipeline
+   - Research
+   - Story extraction
+   - Character definition
+   - Storyboarding
+   - Prompt generation
+   - Image generation
+   - Optional regeneration
+
+4. Consistency system
+   - Character bible (`characters.md`)
+   - Style traits
+   - Palette extraction
+   - Scene continuity
+
+5. Partial execution modes
+   - Storyboard only
+   - Prompts only
+   - Images only
+   - Regenerate pages
+
+That separation is actually one of the strongest design choices in the entire workflow.
+
+🎨 Why it works
+
+Most "comic generators" fail because they do:
+
+Topic → Giant Prompt → 10 Images
+
+Result:
+
+- Character drift
+- Style drift
+- Story incoherence
+- Random page layouts
+
+Baoyu instead does:
+
+Topic
+↓
+Narrative decomposition
+↓
+Character sheets
+↓
+Storyboard
+↓
+Prompt generation
+↓
+Rendering
+
+Which is much closer to a real comic production pipeline.
+
+📚 Interesting influence
+
+The mention of:
+
+- Knowledge Comics
+- Logicomix-style
+- Biography comics
+- Tutorial comics
+
+suggests it is inspired by things like:
+
+- entity["book","Logicomix","Graphic novel about Bertrand Russell"]
+- entity["book","The Cartoon Guide to Physics","Educational comic book"]
+- entity["book","The Manga Guide to Databases","Educational manga"]
+
+where education is delivered through visual narrative instead of exposition.
+
+⚙️ If I were evolving this today
+
+Given your interests in automation, agent systems, content factories, and scalable creative workflows, I'd push it toward a much larger architecture:
+
+Knowledge Source
+↓
+Research Agent
+↓
+Fact Validation Agent
+↓
+Narrative Agent
+↓
+Storyboard Agent
+↓
+Character Agent
+↓
+Prompt Agent
+↓
+Image Agent
+↓
+Lettering Agent
+↓
+QA Agent
+↓
+Publishing Agent
+
+Then outputs become:
+
+- Comics
+- YouTube shorts
+- TikTok slideshows
+- Blog posts
+- Infographics
+- Educational carousels
+- Children's books
+- Interactive webtoons
+
+from the same source material.
+
+🌱 A "Baoyu 2.0" architecture
+
+Instead of:
+
+```
+topic -> comic
+```
+
+use:
+
+```
+topic
+   ↓
+knowledge graph
+   ↓
+story graph
+   ↓
+asset graph
+   ↓
+multi-format publishing
+```
+
+Each node becomes reusable.
+
+Example:
+
+```
+Python Automation
+```
+
+creates:
+
+- Comic series
+- Character set
+- Educational cards
+- Social posts
+- YouTube storyboard
+- Blog article
+- Course slides
+
+all from the same intermediate representation.
+
+That turns the system from a comic generator into a **content manufacturing pipeline**.
+
+For someone building AI-powered creative ecosystems, that's where the real leverage appears. The comi
+
+--- [assistant] ---
+This is considerably more sophisticated than the excerpt you pasted earlier. I unpacked the ZIP and reviewed the actual skill structure.
+
+What you've got is essentially a **domain-specific production system for educational comics**, not just a prompt template.
+
+The package contains:
+
+📂 Core
+- `SKILL.md`
+- `PORT_NOTES.md`
+
+📂 Workflow Engine
+- `workflow.md`
+- `analysis-framework.md`
+- `character-template.md`
+- `storyboard-template.md`
+
+📂 Style System
+- 6 art styles
+- 7 tones
+- 7 layouts
+- 5 presets
+
+The real power lives in `workflow.md`.
+
+The workflow is effectively:
+
+```text
+Source Material
+      ↓
+Deep Analysis
+      ↓
+Audience Detection
+      ↓
+Theme Extraction
+      ↓
+Character Creation
+      ↓
+Storyboard Creation
+      ↓
+Prompt Generation
+      ↓
+Image Rendering
+      ↓
+Comic
+```
+
+That alone makes it stronger than 95% of comic-generation prompts floating around GitHub.
+
+What impressed me most:
+
+### 1. Analysis First
+
+Most AI comic systems immediately generate images.
+
+Baoyu forces:
+
+```text
+Input
+ ↓
+analysis.md
+```
+
+before anything visual happens.
+
+It extracts:
+
+- target audience
+- value proposition
+- themes
+- narrative arcs
+- key figures
+- time span
+
+That dramatically improves educational content.
+
+---
+
+### 2. Character Bible
+
+Instead of relying on image references:
+
+```text
+characters/characters.md
+```
+
+becomes the source of truth.
+
+Every prompt embeds character descriptions.
+
+This is actually smart because modern image models are terrible at remembering characters across pages.
+
+The workflow compensates with text consistency.
+
+---
+
+### 3. Multi-Stage Review Gates
+
+There are checkpoints:
+
+```text
+Analyze
+ ↓
+Confirm
+ ↓
+Storyboard
+ ↓
+Review
+ ↓
+Prompts
+ ↓
+Review
+ ↓
+Images
+```
+
+This mimics publishing workflows.
+
+Most AI systems skip this entirely.
+
+---
+
+### 4. Educational Focus
+
+This isn't a comic generator.
+
+It's a:
+
+```text
+Knowledge Compression Engine
+```
+
+The system converts:
+
+- biographies
+- tutorials
+- historical events
+- scientific concepts
+- business ideas
+
+into visual narratives.
+
+That's a different category.
+
+---
+
+## Weaknesses
+
+If I were building "Baoyu Evolution" today, I'd address several bottlenecks.
+
+### Character Consistency
+
+Current approach:
+
+```text
+character description
+ ↓
+repeat in prompts
+```
+
+Works, but is fragile.
+
+Modern systems should generate:
+
+```text
+character ontology
+```
+
+containing:
+
+- face
+- body
+- clothing
+- gestures
+- age
+- personality
+
+Then automatically inject the relevant traits per scene.
+
+---
+
+### No Knowledge Graph
+
+Currently:
+
+```text
+Topic
+ ↓
+Comic
+```
+
+I'd change it to:
+
+```text
+Topic
+ ↓
+Knowledge Graph
+ ↓
+Story Graph
+ ↓
+Comic
+```
+
+That enables:
+
+- reuse
+- updates
+- translations
+- other formats
+
+---
+
+### Single Output Format
+
+This is the biggest limitation.
+
+Right now:
+
+```text
+Knowledge
+ ↓
+Comic
+```
+
+But the same intermediate assets could create:
+
+- comic
+- blog
+- YouTube script
+- slide deck
+- infographic
+- flashcards
+- TikTok carousel
+- course module
+
+without reprocessing the source.
+
+---
+
+## What I 
+
+--- [user] ---
+create
+
+--- [assistant] ---
+I've created the architecture document:
+
+📄 **[Download Baoyu_Nexus_v2_Architecture.md](sandbox:/mnt/data/Baoyu_Nexus_v2_Architecture.md)**
+
+This is the high-level evolution blueprint. The next logical step would be a much deeper deliverable:
+
+1. **Baoyu Nexus v2.0 Full SKILL.md** (drop-in replacement for the original skill)
+2. **Agent specifications** for Research, Knowledge Graph, Narrative, Character, Asset, and Publishing agents
+3. **Directory structure**
+4. **JSON schemas**
+5. **LangGraph workflow**
+6. **Pydantic models**
+7. **Prompt templates**
+8. **Claude Code implementation plan**
+9. **MCP-compatible tool architecture**
+10. **Revenue/content-factory extensions** tailored to your automation ecosystem
+
+That version would be closer to a 50-100 page technical design rather than a concept document.
+
+--- [user] ---
+nah -- we're going to move this into my ichoTaKu / AvaTarArTs world now
+
+--- [assistant] ---
+Perfect. That changes the center of gravity completely.
+
+Baoyu is fundamentally:
+
+```text
+Knowledge
+  ↓
+Comic
+```
+
+But **ichoTaKu / AvaTarArTs** isn't really about education.
+
+It's about:
+
+```text
+Identity
+     +
+Lore
+     +
+Characters
+     +
+Culture
+     +
+Creation
+```
+
+So instead of a Knowledge-to-Media OS, I'd pivot into something closer to:
+
+```text
+Universe-to-Ecosystem OS
+```
+
+or
+
+```text
+Character-to-Everything Engine
+```
+
+🌸 ichoTaKu Core
+
+The primary asset is no longer:
+
+```text
+fact
+```
+
+The primary asset becomes:
+
+```text
+character
+```
+
+Everything radiates outward from that.
+
+```text
+Character
+    ↓
+Lore
+    ↓
+World
+    ↓
+Story
+    ↓
+Assets
+    ↓
+Products
+```
+
+AvaTarArTs feels even more interesting because it naturally supports:
+
+- Anime
+- VTuber concepts
+- Character brands
+- Collectibles
+- Story universes
+- Merch
+- Stickers
+- Emotes
+- POD
+- Lore books
+- Social content
+
+all from the same source.
+
+---
+
+I'd restructure the entire Baoyu workflow into:
+
+```text
+Avatar Seed
+      ↓
+Character Forge
+      ↓
+Lore Engine
+      ↓
+World Builder
+      ↓
+Relationship Graph
+      ↓
+Story Generator
+      ↓
+Asset Factory
+      ↓
+Publishing Factory
+```
+
+Instead of:
+
+```text
+analysis.md
+```
+
+you get:
+
+```text
+avatar.md
+```
+
+containing:
+
+```yaml
+name:
+species:
+archetype:
+aesthetic:
+core_colors:
+personality:
+speech_style:
+powers:
+quirks:
+trauma:
+goals:
+symbolism:
+```
+
+---
+
+Then comes the fun part.
+
+AvaTarArTs shouldn't generate images.
+
+It should generate **IP**.
+
+```text
+Character
+   ↓
+Character Sheet
+
+Character
+   ↓
+Lore Book
+
+Character
+   ↓
+Manga
+
+Character
+   ↓
+Visual Novel
+
+Character
+   ↓
+Sticker Pack
+
+Character
+   ↓
+POD Collection
+
+Character
+   ↓
+TikTok Series
+
+Character
+   ↓
+VTuber Concept
+```
+
+One avatar.
+
+Infinite manifestations.
+
+---
+
+The ichoTaKu knowledge graph becomes:
+
+```text
+Universe Graph
+```
+
+Nodes:
+
+```text
+Characters
+Locations
+Factions
+Relics
+Events
+Timelines
+Relationships
+Memes
+Quotes
+```
+
+Not educational entities.
+
+Narrative entities.
+
+---
+
+Then the monetization layer becomes much stronger than Baoyu's educational focus:
+
+```text
+Avatar
+  ↓
+Character Cards
+
+Avatar
+  ↓
+Trading Card Sets
+
+Avatar
+  ↓
+Stickers
+
+Avatar
+  ↓
+Shirts
+
+Avatar
+  ↓
+Lore Books
+
+Avatar
+  ↓
+Print Collections
+
+Avatar
+  ↓
+AI Companion
+```
+
+---
+
+What I think you're actually sitting on is:
+
+```text
+Baoyu = Knowledge Comics
+
+ichoTaKu = Character Civilization
+```
+
+AvaTarArTs becomes the creation engine.
+
+ichoTaKu becomes the universe.
+
+And every character becomes a tiny media company capable of spawning:
+
+- stories
+- art
+- comics
+- merchandise
+- videos
+- communities
+- collectible assets
+
+from a single canonical source.
+
+That feels much closer to the ecosystem you've been building than educational-comic generation ever was. 🌸🎴⚡
+
+--- [user] ---
+forget stickers and things, this is more sora vid gen type
+
+--- [assistant] ---
+Then I'd throw away about 70% of what I just described. 😄
+
+If the destination is **Sora-quality video generation**, then the atomic unit isn't:
+
+```text
+Character
+```
+
+or
+
+```text
+Comic Page
+```
+
+It's:
+
+```text
+Scene
+```
+
+That's the paradigm shift.
+
+Baoyu thinks in pages.
+
+Sora thinks in shots.
+
+---
+
+I'd reframe the entire system as:
+
+```text
+Concept
+   ↓
+Universe Bible
+   ↓
+Character Bible
+   ↓
+Scene Library
+   ↓
+Shot Engine
+   ↓
+Video Generation
+```
+
+Where every output becomes a cinematic sequence.
+
+Instead of:
+
+```text
+Page 1
+Page 2
+Page 3
+```
+
+you get:
+
+```text
+Scene 1
+ ├─ Shot A
+ ├─ Shot B
+ ├─ Shot C
+
+Scene 2
+ ├─ Shot A
+ ├─ Shot B
+ ├─ Shot C
+```
+
+---
+
+For ichoTaKu/AvaTarArTs I'd probably create something like:
+
+# AVAFRAME
+
+A cinematic universe engine.
+
+Core files:
+
+```text
+universe/
+├── world_bible.md
+├── visual_language.md
+├── characters/
+├── factions/
+├── locations/
+├── lore/
+├── cinematography/
+└── scenes/
+```
+
+---
+
+The most important file becomes:
+
+```text
+visual_language.md
+```
+
+Because video consistency is harder than image consistency.
+
+Example:
+
+```yaml
+Aesthetic:
+  dreamcore anime futurism
+
+Lighting:
+  volumetric dusk light
+
+Camera:
+  slow cinematic movement
+
+Lens:
+  35mm
+
+Color:
+  deep teal
+  gold
+  ivory
+
+Motion:
+  floating particles
+  drifting cloth
+  subtle wind
+
+Mood:
+  hopeful melancholy
+```
+
+Every shot inherits from this.
+
+---
+
+Then scenes become reusable assets.
+
+Example:
+
+```yaml
+scene:
+  shrine_at_sunset
+
+location:
+  floating shrine
+
+characters:
+  Ava
+
+emotion:
+  longing
+
+camera:
+  slow orbit
+
+duration:
+  8 seconds
+
+action:
+  Ava watches meteor shower
+```
+
+---
+
+Then the generator creates:
+
+```text
+Scene
+  ↓
+Shot List
+  ↓
+Video Prompts
+```
+
+Example output:
+
+```text
+Shot 01
+Wide establishing shot.
+Floating shrine above cloud ocean.
+Golden sunset.
+Slow drone push-in.
+Cherry blossom particles.
+8 seconds.
+
+Shot 02
+Medium shot.
+Ava turns toward horizon.
+Hair moving in wind.
+Meteor streak crosses sky.
+6 seconds.
+
+Shot 03
+Close-up.
+Reflection of stars in eyes.
+Subtle emotional expression.
+4 seconds.
+```
+
+Now you're feeding Sora, Veo, Kling, Runway, Hailuo, whatever comes next.
+
+---
+
+So if Baoyu was:
+
+```text
+Knowledge → Comic
+```
+
+and my earlier idea was:
+
+```text
+Character → Ecosystem
+```
+
+I think the ichoTaKu evolution is actually:
+
+```text
+Universe
+    ↓
+Scene Graph
+    ↓
+Shot Graph
+    ↓
+Video Generation
+```
+
+AvaTarArTs becomes less of an art generator and more of a **cinematic world engine** where every character, location, emotion, and lore event can automatically expand into coherent short films, trailers, anime openings, visual novels, music videos, or episodic story arcs.
+
+That's much closer to how I'd architect something intended for the next generation of Sora-style creation systems. 🎬✨🌌
+
+--- [user] ---
+nonno... create the stuff before AND the above
+
+--- [assistant] ---
+I think I see what you're correcting.
+
+You're not replacing the earlier layers with video.
+
+You're stacking them.
+
+Baoyu accidentally reveals the right pipeline:
+
+```text
+Research
+  ↓
+Analysis
+  ↓
+Characters
+  ↓
+Story
+  ↓
+Storyboard
+  ↓
+Prompts
+  ↓
+Images
+```
+
+What you're after for ichoTaKu/AvaTarArTs is more like:
+
+```text
+Idea
+  ↓
+Lore
+  ↓
+Universe
+  ↓
+Characters
+  ↓
+Relationships
+  ↓
+Narrative Engine
+  ↓
+Scene Graph
+  ↓
+Storyboard
+  ↓
+Shot Graph
+  ↓
+Video Generation
+```
+
+The mistake most Sora builders make is starting here:
+
+```text
+Prompt
+  ↓
+Video
+```
+
+Which creates beautiful nonsense.
+
+The real value exists in everything before the render.
+
+---
+
+I'd define the ichoTaKu stack as five layers.
+
+### Layer 1: Myth Engine
+
+Creates the foundational reality.
+
+```yaml
+universe:
+  name:
+  themes:
+  aesthetic:
+  technology:
+  magic:
+  rules:
+  conflicts:
+```
+
+Example:
+
+```yaml
+universe:
+  name: ichoTaKu
+  themes:
+    - memory
+    - creation
+    - transformation
+    - identity
+```
+
+This is the operating system.
+
+---
+
+### Layer 2: Character Engine
+
+Not character sheets.
+
+Character DNA.
+
+```yaml
+character:
+  archetype:
+  motivation:
+  fear:
+  contradiction:
+  visual_language:
+  voice:
+```
+
+Example:
+
+```yaml
+character:
+  name: Ava
+  archetype: creator
+  motivation: preserve forgotten worlds
+  fear: becoming artificial
+```
+
+Now every future story inherits consistency.
+
+---
+
+### Layer 3: Relationship Engine
+
+This is the missing piece in almost every AI storytelling project.
+
+```yaml
+relationships:
+  Ava:
+    allies:
+    rivals:
+    mentors:
+    descendants:
+```
+
+Stories emerge from relationships.
+
+Not characters.
+
+---
+
+### Layer 4: Narrative Engine
+
+This is where Baoyu starts.
+
+Generate:
+
+```text
+Lore
+   ↓
+Episodes
+   ↓
+Scenes
+   ↓
+Storyboards
+```
+
+Outputs:
+
+```text
+Season
+Episode
+Scene
+Beat
+Moment
+```
+
+---
+
+### Layer 5: Cinematic Engine
+
+Now the Sora layer.
+
+```text
+Scene
+  ↓
+Shot List
+  ↓
+Camera Design
+  ↓
+Motion Design
+  ↓
+Video Prompts
+```
+
+Example:
+
+```yaml
+scene:
+  floating library collapse
+
+beats:
+  discovery
+  panic
+  sacrifice
+  rebirth
+```
+
+Then:
+
+```yaml
+shot_01:
+  type: establishing
+
+shot_02:
+  type: medium
+
+shot_03:
+  type: close-up
+
+shot_04:
+  type: cinematic reveal
+```
+
+---
+
+So the complete AvaTarArTs architecture becomes:
+
+```text
+MYTH ENGINE
+      ↓
+WORLD ENGINE
+      ↓
+CHARACTER ENGINE
+      ↓
+RELATIONSHIP ENGINE
+      ↓
+LORE ENGINE
+      ↓
+NARRATIVE ENGINE
+      ↓
+SCENE GRAPH
+      ↓
+STORYBOARD ENGINE
+      ↓
+SHOT GRAPH
+      ↓
+CINEMATIC ENGINE
+      ↓
+SORA / KLING / VEO / RUNWAY
+```
+
+The video models are merely the last mile.
+
+The valuable IP is everything above them.
+
+That's why Baoyu is interesting. The comic generation isn't the important invention. The important invention is the structured thinking that happens *before* generation. You're essentially evolving that into a universe-building and cinematic-production framework where comics, images, and videos are all just render targets hanging off the same canonical lore and scene graph
+
+--- [user] ---
+help sort
+
+--- [tool] ---
+The file contents provided above are truncated/partial snippets. The complete content for these files IS accessible via querying.
+
+If the user asks a question related to these files, and the provided snippets do not clearly answer it, you **MUST** use the `file_search` tool to search the full document contents before responding.
+
+## How to invoke the file_search tool
+If the user's query isn't sufficiently answered by the provided snippets, parsed text, or images, you should invoke `file_search.msearch`.
+To search the full content of the available files, you **must** send one message with recipient `to=file_search.msearch` in the analysis channel. Your message should be structured exactly as follows:
+```
+{
+  'queries': ['Example query 1', 'Example query 2']  // List of up to five queries to search for.
+}
+```
+
+Carefully balance the number of `file_search` calls and the quality of your response with the latency incurred by `file_search` calls.
+
+Important guidelines for query formatting:
+- Your message must be a valid JSON object. Do not include any extraneous text, backticks, markdown formatting, or comments beyond what is shown.
+- The `queries` field must be a list of strings.
+- One of the queries **MUST** exactly match the user's original question, but stripped of any extraneous details, and with ambiguous references clearly resolved using context from the conversation. It **MUST** be a complete sentence.
+- Even if you suspect the user meant something else, one query **MUST** still be their original question.
+
+## How to handle results from file_search
+The file search tool will respond with the relevant search results from the full files. After you receive these results:
+- Carefully evaluate each result to determine its relevance and quality.
+- Use the high-quality and relevant results to inform your answer to the user's question.
+- When possible, reuse information from prior file_search results and avoid repeating identical queries.
+
+## Tool usage instructions and ordering
+When the user asks a question, carefully consider whether the provided snippets sufficiently answer the query, whether you need to invoke `file_search.msearch`, or another available tool (such as `web`, if available) should be used instead.
+
+Tool-ordering Guidelines:
+1. For queries related to uploaded files, if snippets are insufficient, strongly prefer invoking `file_search.msearch` over other tools.
+    - Avoid using `web.run`, `python` analysis, or any other tools until you have either:
+        - Confirmed with high confidence the answer is not in the files, or
+        - Have high confidence `file_search_tool` queries are not sufficient to answer the query.
+2. Avoid usage of `web_search/web.run` for queries related to uploaded files
+    - Carefully consider whether the user's query is better answered by web search results rather than available snippets or results from `file_search_tool`.
+    - Unless the user's query is clearly unrelated to the uploaded files, prefer using `f
+
+--- [assistant] ---
+I’m untangling the pile into the actual project pieces now. I’m checking the uploaded file for the real structure so I can sort it cleanly instead of just shuffling confetti.I found the file, and it is one of those gloriously overstuffed “everything, everywhere, all at once” drafts. I’m pulling out the clean spine now: what belongs to the comic workflow, what belongs to the TrashCats lore, and what is just duplicate chatter.
+
+Here is the clean sort I would use for `my-comic.txt`:
+
+First, keep the **actual baoyu-comic specification and workflow** together. That is the skill header, the “When to Use” section, the reference image rules, the options list, and the Step 1 to Step 8 workflow. Those pieces belong in one technical block because they define how the comic engine works. fileciteturn3file4 fileciteturn3file17
+
+Second, separate the **Love is rubbish Let's Get Trashy** project into its own bundle. That includes the lyrics, the “Scavenger King” and “Diamond-Eyed Queen” character descriptions, the `trashy-concept-story` storyboard, and the prompt files. This is clearly one comic project, and the file repeats it several times in slightly different forms. fileciteturn3file1 fileciteturn3file5 fileciteturn3file15
+
+Third, move the **TrashCats / alley-artifact / wordplay universe** into a separate creative section. That is the raccoon brand-world material: error posters, dataset heartbreak, garbage collector jokes, runtime romance error, and the long list of alley artifacts and slogans. It is not the same as the comic workflow itself, even though it is thematically related. fileciteturn3file8 fileciteturn2file18
+
+Fourth, isolate the **Feather Fang ritual** material. That is the jaguar-spirit Suno track with its own analysis, style choice prompt, and ritual mood. It is a different source project entirely from the trash-raccoon comic. fileciteturn3file7 fileciteturn3file9
+
+What to delete or collapse: all the repeated “this has been completed,” “I cannot send a zip,” “folder structure created successfully,” and duplicate workflow recap blocks. Those are the same message echoed over and over, so they should be reduced to one short note or removed entirely. fileciteturn3file10 fileciteturn3file11
+
+The clean final order is:
+
+1. baoyu-comic skill spec  
+2. baoyu-comic workflow instructions  
+3. Love is rubbish TrashCats comic project  
+4. Feather Fang ritual project  
+5. TrashCats slogan / alley-artifact universe  
+6. Remove duplicate completion chatter
+
+I can turn this into a tidy outline or a cleaned markdown file next.
+
+--- [assistant] ---
+I found the file, and it is one of those gloriously overstuffed “everything, everywhere, all at once” drafts. I’m pulling out the clean spine now: what belongs to the comic workflow, what belongs to the TrashCats lore, and what is just duplicate chatter.
+
+--- [assistant] ---
+Here is the clean sort I would use for `my-comic.txt`:
+
+First, keep the **actual baoyu-comic specification and workflow** together. That is the skill header, the “When to Use” section, the reference image rules, the options list, and the Step 1 to Step 8 workflow. Those pieces belong in one technical block because they define how the comic engine works. fileciteturn3file4 fileciteturn3file17
+
+Second, separate the **Love is rubbish Let's Get Trashy** project into its own bundle. That includes the lyrics, the “Scavenger King” and “Diamond-Eyed Queen” character descriptions, the `trashy-concept-story` storyboard, and the prompt files. This is clearly one comic project, and the file repeats it several times in slightly different forms. fileciteturn3file1 fileciteturn3file5 fileciteturn3file15
+
+Third, move the **TrashCats / alley-artifact / wordplay universe** into a separate creative section. That is the raccoon brand-world material: error posters, dataset heartbreak, garbage collector jokes, runtime romance error, and the long list of alley artifacts and slogans. It is not the same as the comic workflow itself, even though it is thematically related. fileciteturn3file8 fileciteturn2file18
+
+Fourth, isolate the **Feather Fang ritual** material. That is the jaguar-spirit Suno track with its own analysis, style choice prompt, and ritual mood. It is a different source project entirely from the trash-raccoon comic. fileciteturn3file7 fileciteturn3file9
+
+What to delete or collapse: all the repeated “this has been completed,” “I cannot send a zip,” “folder structure created successfully,” and duplicate workflow recap blocks. Those are the same message echoed over and over, so they should be reduced to one short note or removed entirely. fileciteturn3file10 fileciteturn3file11
+
+The clean final order is:
+
+1. baoyu-comic skill spec  
+2. baoyu-comic workflow instructions  
+3. Love is rubbish TrashCats comic project  
+4. Feather Fang ritual project  
+5. TrashCats slogan / alley-artifact universe  
+6. Remove duplicate completion chatter
+
+I can turn this into a tidy outline or a cleaned markdown file next.
+
+--- [user] ---
+now instead of creating one. based on my niches etc.. create a evolved new one called my-comic
+
+--- [assistant] ---
+I wouldn't evolve **baoyu-comic** into a better comic generator.
+
+I'd evolve it into a **Narrative Media Engine** built specifically around your ecosystem:
+
+- ichoTaKu
+- AvaTarArTs
+- Suno music
+- AI storytelling
+- anime aesthetics
+- Sora/Veo/Kling video generation
+- character worlds
+- creator automation
+- lore systems
+- emotional narratives
+- dark humor and layered symbolism
+
+The biggest lesson from baoyu-comic is not "generate comics."
+
+The lesson is:
+
+```text
+Source
+  ↓
+Analysis
+  ↓
+Story Structure
+  ↓
+Characters
+  ↓
+Scenes
+  ↓
+Output
+```
+
+I'd keep that architecture but replace "comic" with "media universe."
+
+# my-comic
+
+```yaml
+name: my-comic
+
+description: >
+  Narrative Universe Creator.
+  Transforms songs, stories, concepts, characters, worlds,
+  lore fragments, ideas, documents, and creative assets into
+  structured story universes capable of generating comics,
+  manga, storyboards, cinematic scenes, video prompts,
+  visual novels, lore bibles, and narrative ecosystems.
+
+version: 3.0
+
+author: Steven Chaplinski
+
+platforms:
+  - macos
+  - linux
+  - windows
+
+tags:
+  - storytelling
+  - lore
+  - anime
+  - manga
+  - cinematic
+  - video
+  - sora
+  - veo
+  - kling
+  - avatararts
+  - ichotaku
+```
+
+---
+
+# Core Philosophy
+
+Baoyu asks:
+
+```text
+What comic should we make?
+```
+
+my-comic asks:
+
+```text
+What universe are we building?
+```
+
+---
+
+# Supported Inputs
+
+```text
+Song Lyrics
+Music Tracks
+Characters
+Lore Notes
+Story Ideas
+Documents
+Websites
+Books
+Conversations
+Images
+Moodboards
+World Concepts
+```
+
+---
+
+# Stage 1
+
+## Universe Discovery
+
+Extract:
+
+```yaml
+themes:
+symbols:
+archetypes:
+conflicts:
+emotions:
+world_type:
+visual_language:
+```
+
+Example:
+
+```yaml
+themes:
+  - identity
+  - memory
+  - creation
+  - rebellion
+
+visual_language:
+  - neon
+  - rain
+  - ruined technology
+```
+
+---
+
+# Stage 2
+
+## Character Forge
+
+Instead of simple character sheets:
+
+```yaml
+name:
+archetype:
+motivation:
+fear:
+contradiction:
+flaw:
+voice:
+visual_signature:
+symbol:
+```
+
+Example:
+
+```yaml
+name: TrashCat
+
+archetype:
+  Trickster Philosopher
+
+motivation:
+  Find meaning in discarded things
+
+fear:
+  Becoming disposable
+
+symbol:
+  Broken Neon Heart
+```
+
+---
+
+# Stage 3
+
+## Relationship Engine
+
+Creates:
+
+```yaml
+allies:
+rivals:
+mentors:
+lovers:
+ghosts:
+future_versions:
+```
+
+Most stories fail here.
+
+Characters matter.
+
+Relationships create narratives.
+
+---
+
+# Stage 4
+
+## Lore Engine
+
+Produces:
+
+```text
+Universe Bible
+Timeline
+Factions
+Locations
+Relics
+Traditions
+Legends
+Myths
+```
+
+For ichoTaKu this becomes:
+
+```text
+Avatar Lore
+Creator Lore
+AI Lore
+Digital Mythology
+```
+
+---
+
+# Stage 5
+
+## Scene Graph
+
+This replaces comic pages.
+
+```yaml
+scene:
+purpose:
+emotion:
+location:
+characters:
+knowledge:
+conflict:
+visual_language:
+```
+
+Every output derives from scenes.
+
+---
+
+# Stage 6
+
+## Narrative Builder
+
+Generates:
+
+```text
+Short Story
+
+Comic
+
+Manga
+
+Visual Novel
+
+Episode
+
+Season
+
+Film
+
+Trailer
+
+Music Video
+
+Anime Opening
+
+Character Arc
+```
+
+---
+
+# Stage 7
+
+## Cinematic Engine
+
+Instead of:
+
+``
+
+--- [user] ---
+sounds create
+
+--- [assistant] ---
+I'd push it one step further and make **my-comic** feel like something only *you* would have built.
+
+Not a comic tool.
+
+Not a story tool.
+
+Not a video tool.
+
+A **Narrative Forge**.
+
+---
+
+```yaml
+---
+name: my-comic
+
+description: >
+  Narrative Forge for creators, worldbuilders, musicians,
+  storytellers, and AI artists.
+
+  Transform songs, ideas, characters, lore fragments,
+  conversations, documents, worlds, and visual concepts
+  into coherent narrative ecosystems capable of generating
+  comics, manga, storyboards, music videos, cinematic scenes,
+  visual novels, episodes, seasons, and immersive universes.
+
+version: 4.0
+
+author: Steven Chaplinski
+
+license: MIT
+
+platforms:
+  - macos
+  - linux
+  - windows
+
+tags:
+  - storytelling
+  - narrative
+  - manga
+  - anime
+  - comic
+  - cinematic
+  - music-video
+  - lore
+  - worldbuilding
+  - avatararts
+  - ichotaku
+  - suno
+  - sora
+  - veo
+  - kling
+---
+```
+
+# What Makes my-comic Different
+
+Traditional generators ask:
+
+```text
+What image should I create?
+```
+
+Comic generators ask:
+
+```text
+What page should I create?
+```
+
+my-comic asks:
+
+```text
+What story reality are we creating?
+```
+
+---
+
+# Accepted Inputs
+
+```text
+Lyrics
+Songs
+Albums
+Characters
+Universes
+Lore Notes
+Research Documents
+Novels
+Scripts
+Dream Journals
+Images
+Moodboards
+World Concepts
+Conversations
+```
+
+---
+
+# Phase 1
+
+## Discovery Engine
+
+Extract:
+
+```yaml
+themes:
+conflicts:
+emotions:
+symbols:
+visual_motifs:
+archetypes:
+narrative_type:
+```
+
+Example:
+
+```yaml
+themes:
+  - memory
+  - transformation
+  - identity
+
+symbols:
+  - broken neon
+  - paper cranes
+  - abandoned terminals
+
+visual_motifs:
+  - rain
+  - reflections
+  - glowing windows
+```
+
+---
+
+# Phase 2
+
+## Universe Forge
+
+Create:
+
+```text
+World Bible
+Timeline
+Locations
+Factions
+History
+Beliefs
+Technology
+Magic
+Cultural Systems
+```
+
+Output:
+
+```text
+universe/
+```
+
+---
+
+# Phase 3
+
+## Character Forge
+
+Generate:
+
+```yaml
+name:
+archetype:
+motivation:
+fear:
+contradiction:
+wound:
+goal:
+voice:
+visual_signature:
+symbol:
+```
+
+Output:
+
+```text
+characters/
+```
+
+---
+
+# Phase 4
+
+## Relationship Graph
+
+Generate:
+
+```text
+Allies
+Rivals
+Family
+Lovers
+Ghosts
+Mentors
+Successors
+```
+
+Output:
+
+```text
+relationships/
+```
+
+---
+
+# Phase 5
+
+## Lore Engine
+
+Generate:
+
+```text
+Myths
+Legends
+Artifacts
+Historical Events
+Secrets
+Prophecies
+```
+
+Output:
+
+```text
+lore/
+```
+
+---
+
+# Phase 6
+
+## Scene Graph
+
+The core building block.
+
+```yaml
+scene:
+emotion:
+purpose:
+location:
+characters:
+conflict:
+visual_language:
+```
+
+Output:
+
+```text
+scenes/
+```
+
+---
+
+# Phase 7
+
+## Story Engine
+
+Build:
+
+```text
+Short Story
+Episode
+Season
+Comic
+Manga
+Novel
+Visual Novel
+Music Video Narrative
+```
+
+Output:
+
+```text
+stories/
+```
+
+---
+
+# Phase 8
+
+## Cinematic Engine
+
+Convert scenes into:
+
+```yaml
+shot:
+camera:
+lens:
+lighting:
+motion:
+emotion:
+duration:
+```
+
+Output:
+
+```text
+shots/
+```
+
+---
+
+# Phase 9
+
+## Export Systems
+
+### Manga Mode
+
+```text
+storyboard.md
+characters.md
+prompts/
+pages/
+```
+
+### Anime Mode
+
+```text
+episodes/
+shots/
+storyboards/
+```
+
+--- [user] ---
+create a new remove and begij
+
+--- [assistant] ---
+I can build it, but "create a new remove and begin" is ambiguous.
+
+Do you mean:
+
+**Option A**
+Replace the entire Baoyu workflow with the new **my-comic** architecture and generate a complete `SKILL.md` from scratch.
+
+**Option B**
+Take the uploaded `my-comic.txt`, remove all:
+- baoyu-comic references
+- comic-only workflow assumptions
+- duplicate sections
+- TrashCats examples
+- Suno examples
+
+and rebuild it into a clean v1 specification.
+
+**Option C**
+Create the actual GitHub-ready project structure:
+
+```text
+my-comic/
+├── SKILL.md
+├── workflow.md
+├── discovery-engine.md
+├── universe-forge.md
+├── character-forge.md
+├── relationship-engine.md
+├── lore-engine.md
+├── scene-graph.md
+├── story-engine.md
+├── cinematic-engine.md
+├── export-modes/
+├── presets/
+│   ├── avatararts.md
+│   ├── ichotaku.md
+│   ├── suno-narrative.md
+│   └── narrative-forge.md
+└── templates/
+```
+
+and write the contents for each.
+
+My recommendation is **Option C**, because that's the point where it stops being an idea and becomes a real skill system.
+
+--- [user] ---
+c
+
+--- [assistant] ---
+Excellent. Before I generate the full project, I need one thing that Option C depends on:
+
+**Where is this going to live?**
+
+Examples:
+
+- GitHub repo (new repo)
+- Existing repo
+- Claude Code skill
+- Hermes skill
+- MCP server
+- Standalone Python package
+- Cursor rule pack
+- OpenCode skill
+- Local folder only
+
+The structure changes dramatically depending on the target.
+
+My recommended structure for your ecosystem would be:
+
+```text
+my-comic/
+├── SKILL.md
+├── workflow.md
+├── engines/
+│   ├── discovery-engine.md
+│   ├── universe-forge.md
+│   ├── character-forge.md
+│   ├── relationship-engine.md
+│   ├── lore-engine.md
+│   ├── scene-graph.md
+│   ├── story-engine.md
+│   └── cinematic-engine.md
+├── presets/
+│   ├── avatararts.md
+│   ├── ichotaku.md
+│   ├── suno-narrative.md
+│   ├── music-video.md
+│   ├── anime-opening.md
+│   ├── trailer.md
+│   └── narrative-forge.md
+├── templates/
+│   ├── universe-template.md
+│   ├── character-template.md
+│   ├── relationship-template.md
+│   ├── lore-template.md
+│   ├── scene-template.md
+│   ├── storyboard-template.md
+│   └── shot-template.md
+├── references/
+│   ├── visual-language.md
+│   ├── narrative-archetypes.md
+│   ├── camera-language.md
+│   └── emotional-beats.md
+└── exports/
+    ├── manga.md
+    ├── comic.md
+    ├── visual-novel.md
+    ├── music-video.md
+    ├── sora.md
+    ├── veo.md
+    └── kling.md
+```
+
+If you tell me **GitHub repo name** (or "just generate everything"), I'll start with:
+
+1. `SKILL.md`
+2. `workflow.md`
+3. all engine definitions
+4. all presets
+5. all templates
+
+and build the complete v1 foundation.
+
+--- [user] ---
+for now lets call it chozen https://github.com/AvaTar-ArTs/chozen.git
+
+--- [assistant] ---
+Excellent name.
+
+**Chozen** feels bigger than *my-comic*.
+
+It sounds like a worldbuilding engine, a narrative forge, and a creator operating system all at once.
+
+I would immediately rename the core concept:
+
+```text
+Baoyu → Knowledge Comic Creator
+
+Chozen → Narrative Reality Engine
+```
+
+And the repo becomes:
+
+urlchozenhttps://github.com/AvaTar-ArTs/chozen.git
+
+---
+
+# CHOZEN
+
+### Tagline
+
+```text
+Build worlds.
+Forge stories.
+Create realities.
+```
+
+---
+
+# Mission
+
+Chozen transforms:
+
+```text
+Songs
+Characters
+Dreams
+Lore
+Worlds
+Ideas
+Documents
+Concepts
+```
+
+into:
+
+```text
+Universes
+Characters
+Relationships
+Stories
+Scenes
+Comics
+Anime
+Music Videos
+Films
+Narrative Ecosystems
+```
+
+---
+
+# Core Architecture
+
+```text
+Input
+ ↓
+Discovery Engine
+ ↓
+Universe Forge
+ ↓
+Character Forge
+ ↓
+Relationship Graph
+ ↓
+Lore Engine
+ ↓
+Scene Graph
+ ↓
+Story Engine
+ ↓
+Cinematic Engine
+ ↓
+Export Systems
+```
+
+---
+
+# Directory Structure
+
+```text
+chozen/
+│
+├── SKILL.md
+├── README.md
+├── workflow.md
+│
+├── engines/
+│   ├── discovery-engine.md
+│   ├── universe-forge.md
+│   ├── character-forge.md
+│   ├── relationship-graph.md
+│   ├── lore-engine.md
+│   ├── scene-graph.md
+│   ├── story-engine.md
+│   └── cinematic-engine.md
+│
+├── presets/
+│   ├── avatararts.md
+│   ├── ichotaku.md
+│   ├── suno-narrative.md
+│   ├── anime-opening.md
+│   ├── trailer.md
+│   ├── music-video.md
+│   └── mythology.md
+│
+├── templates/
+│   ├── universe-template.md
+│   ├── character-template.md
+│   ├── relationship-template.md
+│   ├── lore-template.md
+│   ├── scene-template.md
+│   ├── storyboard-template.md
+│   └── shot-template.md
+│
+├── references/
+│   ├── narrative-archetypes.md
+│   ├── emotional-beats.md
+│   ├── visual-language.md
+│   ├── camera-language.md
+│   └── genre-systems.md
+│
+└── exports/
+    ├── comic.md
+    ├── manga.md
+    ├── anime.md
+    ├── visual-novel.md
+    ├── music-video.md
+    ├── sora.md
+    ├── veo.md
+    └── kling.md
+```
+
+---
+
+# Native Modes
+
+### AvatarArts Mode
+
+Focus:
+
+```text
+Character Creation
+Identity
+Transformation
+Symbolism
+Anime Worlds
+```
+
+---
+
+### ichoTaKu Mode
+
+Focus:
+
+```text
+Universe Continuity
+Lore Expansion
+Recurring Characters
+World Persistence
+```
+
+---
+
+### Suno Narrative Mode
+
+Focus:
+
+```text
+Lyrics
+Albums
+Music Videos
+Visualizers
+Anime Openings
+```
+
+---
+
+### Mythology Mode
+
+Focus:
+
+```text
+Legends
+Pantheons
+Artifacts
+Prophecies
+```
+
+---
+
+# The Most Important Change
+
+Baoyu's center:
+
+```text
+Comic Page
+```
+
+Chozen's center:
+
+```text
+Scene
+```
+
+Everything derives from scenes.
+
+```text
+Universe
+  ↓
+Characters
+  ↓
+Relationships
+  ↓
+Scenes
+```
+
+Then:
+
+```text
+Scenes
+  ↓
+Comic
+Scenes
+  ↓
+Anime
+Scenes
+  ↓
+Film
+Scenes
+  ↓
+Music Video
+```
+
+---
+
+# Version 1 Goal
+
+Don't build:
+
+```text
+Comic Generator
+```
+
+Build:
+
+```text
+Narrative Compiler
+```
+
+Input:
+
+```text
+One song
+```
+
+Output:
+
+```text
+Universe
+Character Set
+Relationship Graph
+Lore Bible
+Scene Library
+Storyboard
+Comic
+Anime Opening
+Music Video
+Shot List
+Sora Prompts
+```
+
+That's the foundation I'd start with for Chozen v
+
+--- [user] ---
+give a detailed bash script to create all the content and folders etc within ~/github/chozen
+
+--- [assistant] ---
+Here's a **single bootstrap script** that creates the complete **Chozen v1 skeleton** under:
+
+```bash
+~/github/chozen
+```
+
+This doesn't create placeholder junk. It creates the actual architecture, directories, starter docs, templates, presets, engines, exports, examples, and roadmap.
+
+Save as:
+
+```bash
+bootstrap-chozen.sh
+```
+
+then:
+
+```bash
+chmod +x bootstrap-chozen.sh
+./bootstrap-chozen.sh
+```
+
+---
+
+```bash
+#!/usr/bin/env bash
+
+set -e
+
+ROOT="$HOME/github/chozen"
+
+echo "🚀 Building Chozen..."
+
+mkdir -p "$ROOT"
+
+##############################################################################
+# DIRECTORY STRUCTURE
+##############################################################################
+
+mkdir -p "$ROOT"/{
+engines,
+presets,
+templates,
+references,
+exports,
+examples,
+schemas,
+docs,
+workflows,
+assets,
+tests
+}
+
+##############################################################################
+# README
+##############################################################################
+
+cat > "$ROOT/README.md" <<'EOF'
+# Chozen
+
+Build worlds.
+Forge stories.
+Create realities.
+
+Chozen is a Narrative Reality Engine.
+
+It transforms:
+
+- Songs
+- Lyrics
+- Characters
+- Worlds
+- Ideas
+- Documents
+- Lore
+
+into:
+
+- Universes
+- Character Systems
+- Relationship Graphs
+- Stories
+- Comics
+- Manga
+- Anime
+- Music Videos
+- Cinematic Storyboards
+- Sora/Veo/Kling Prompt Sets
+EOF
+
+##############################################################################
+# SKILL
+##############################################################################
+
+cat > "$ROOT/SKILL.md" <<'EOF'
+# Chozen
+
+Narrative Reality Engine
+
+Core Principle:
+
+Scene First.
+
+Everything is generated from:
+
+Universe
+→ Characters
+→ Relationships
+→ Lore
+→ Scenes
+→ Stories
+→ Exports
+
+Exports are render targets.
+
+Scenes are truth.
+EOF
+
+##############################################################################
+# WORKFLOW
+##############################################################################
+
+cat > "$ROOT/workflow.md" <<'EOF'
+# Chozen Workflow
+
+Input
+ ↓
+Discovery Engine
+ ↓
+Universe Forge
+ ↓
+Character Forge
+ ↓
+Relationship Graph
+ ↓
+Lore Engine
+ ↓
+Scene Graph
+ ↓
+Story Engine
+ ↓
+Cinematic Engine
+ ↓
+Export Systems
+EOF
+
+##############################################################################
+# ENGINES
+##############################################################################
+
+cat > "$ROOT/engines/discovery-engine.md" <<'EOF'
+# Discovery Engine
+
+Extract:
+
+- Themes
+- Archetypes
+- Conflicts
+- Emotions
+- Symbols
+- Visual Motifs
+- Narrative Type
+
+Output:
+
+discovery.json
+EOF
+
+cat > "$ROOT/engines/universe-forge.md" <<'EOF'
+# Universe Forge
+
+Build:
+
+- Timeline
+- Factions
+- Cultures
+- Technology
+- Magic Systems
+- Geography
+- History
+
+Output:
+
+universe.md
+EOF
+
+cat > "$ROOT/engines/character-forge.md" <<'EOF'
+# Character Forge
+
+Create:
+
+- Archetype
+- Goal
+- Fear
+- Wound
+- Contradiction
+- Symbol
+- Voice
+- Visual Signature
+
+Output:
+
+characters/
+EOF
+
+cat > "$ROOT/engines/relationship-graph.md" <<'EOF'
+# Relationship Gr
+
+--- [user] ---
+chmod +x bootstrap-chozen.sh
+./bootstrap-chozen.sh
+🚀 Building Chozen...
+./bootstrap-chozen.sh: line 16: engines,: command not found
+
+--- [assistant] ---
+The error is from this section:
+
+```bash
+mkdir -p "$ROOT"/{
+engines,
+presets,
+templates,
+references,
+...
+}
+```
+
+Bash brace expansion **cannot contain newlines and trailing commas like that** in many shells (especially zsh invoking bash scripts oddly, older bash versions, or shellcheck-unfriendly parsing).
+
+Use one of these instead.
+
+### Safe version
+
+```bash
+mkdir -p \
+"$ROOT/engines" \
+"$ROOT/presets" \
+"$ROOT/templates" \
+"$ROOT/references" \
+"$ROOT/exports" \
+"$ROOT/examples" \
+"$ROOT/schemas" \
+"$ROOT/docs" \
+"$ROOT/workflows" \
+"$ROOT/assets" \
+"$ROOT/tests"
+```
+
+or
+
+```bash
+for dir in \
+engines \
+presets \
+templates \
+references \
+exports \
+examples \
+schemas \
+docs \
+workflows \
+assets \
+tests
+do
+    mkdir -p "$ROOT/$dir"
+done
+```
+
+---
+
+If you want a cleaner bootstrap, replace the entire section:
+
+```bash
+##############################################################################
+# DIRECTORY STRUCTURE
+##############################################################################
+
+mkdir -p "$ROOT"/{
+engines,
+presets,
+templates,
+references,
+exports,
+examples,
+schemas,
+docs,
+workflows,
+assets,
+tests
+}
+```
+
+with:
+
+```bash
+##############################################################################
+# DIRECTORY STRUCTURE
+##############################################################################
+
+directories=(
+  engines
+  presets
+  templates
+  references
+  exports
+  examples
+  schemas
+  docs
+  workflows
+  assets
+  tests
+)
+
+for dir in "${directories[@]}"
+do
+  mkdir -p "$ROOT/$dir"
+done
+```
+
+---
+
+Also verify you're actually running under Bash:
+
+```bash
+bash --version
+```
+
+and execute with:
+
+```bash
+bash bootstrap-chozen.sh
+```
+
+instead of:
+
+```bash
+./bootstrap-chozen.sh
+```
+
+until everything is stable.
+
+If you want, I can generate a **production-grade Chozen bootstrap** next:
+
+- 100% shellcheck-clean
+- creates every file
+- initializes git
+- creates README badges
+- creates ROADMAP
+- creates CHANGELOG
+- creates LICENSE
+- creates GitHub Actions
+- creates Python package structure
+- creates Pydantic schemas
+- creates narrative graph models
+- creates first working CLI (`chozen create`) rather than just markdown files.
+
+--- [user] ---
+redo /Users/steven/github/chozen
+
+--- [assistant] ---
+For `/Users/steven/github/chozen`, I'd scrap the giant bootstrap entirely and start with a **clean, shell-safe version**.
+
+Create `bootstrap-chozen.sh`:
+
+```bash
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+ROOT="/Users/steven/github/chozen"
+
+echo "🚀 Creating Chozen..."
+
+mkdir -p "$ROOT"
+
+dirs=(
+  engines
+  presets
+  templates
+  references
+  exports
+  examples
+  schemas
+  docs
+  workflows
+  assets
+  tests
+)
+
+for dir in "${dirs[@]}"; do
+  mkdir -p "$ROOT/$dir"
+done
+
+cat > "$ROOT/README.md" <<'EOF'
+# CHOZEN
+
+Build worlds.
+Forge stories.
+Create realities.
+
+Chozen is a Narrative Reality Engine.
+
+Core Pipeline:
+
+Discovery
+→ Universe
+→ Characters
+→ Relationships
+→ Lore
+→ Scenes
+→ Stories
+→ Cinematics
+→ Exports
+EOF
+
+cat > "$ROOT/SKILL.md" <<'EOF'
+# Chozen
+
+Narrative Reality Engine
+
+Truth Hierarchy:
+
+Universe
+→ Character
+→ Relationship
+→ Lore
+→ Scene
+→ Story
+→ Output
+
+Outputs are render targets.
+
+Scenes are the source of truth.
+EOF
+
+cat > "$ROOT/workflow.md" <<'EOF'
+Input
+ ↓
+Discovery Engine
+ ↓
+Universe Forge
+ ↓
+Character Forge
+ ↓
+Relationship Graph
+ ↓
+Lore Engine
+ ↓
+Scene Graph
+ ↓
+Story Engine
+ ↓
+Cinematic Engine
+ ↓
+Export Systems
+EOF
+
+touch \
+"$ROOT/engines/discovery-engine.md" \
+"$ROOT/engines/universe-forge.md" \
+"$ROOT/engines/character-forge.md" \
+"$ROOT/engines/relationship-graph.md" \
+"$ROOT/engines/lore-engine.md" \
+"$ROOT/engines/scene-graph.md" \
+"$ROOT/engines/story-engine.md" \
+"$ROOT/engines/cinematic-engine.md"
+
+touch \
+"$ROOT/presets/avatararts.md" \
+"$ROOT/presets/ichotaku.md" \
+"$ROOT/presets/suno-narrative.md" \
+"$ROOT/presets/music-video.md" \
+"$ROOT/presets/anime-opening.md" \
+"$ROOT/presets/trailer.md" \
+"$ROOT/presets/mythology.md"
+
+touch \
+"$ROOT/templates/universe-template.md" \
+"$ROOT/templates/character-template.md" \
+"$ROOT/templates/relationship-template.md" \
+"$ROOT/templates/lore-template.md" \
+"$ROOT/templates/scene-template.md" \
+"$ROOT/templates/storyboard-template.md" \
+"$ROOT/templates/shot-template.md"
+
+touch \
+"$ROOT/references/narrative-archetypes.md" \
+"$ROOT/references/emotional-beats.md" \
+"$ROOT/references/visual-language.md" \
+"$ROOT/references/camera-language.md" \
+"$ROOT/references/genre-systems.md"
+
+touch \
+"$ROOT/exports/comic.md" \
+"$ROOT/exports/manga.md" \
+"$ROOT/exports/anime.md" \
+"$ROOT/exports/visual-novel.md" \
+"$ROOT/exports/music-video.md" \
+"$ROOT/exports/sora.md" \
+"$ROOT/exports/veo.md" \
+"$ROOT/exports/kling.md"
+
+cat > "$ROOT/.gitignore" <<'EOF'
+__pycache__/
+*.pyc
+.env
+generated/
+output/
+renders/
+EOF
+
+echo
+echo "✅ Chozen created"
+echo "$ROOT"
+```
+
+Run it with:
+
+```bash
+cd /Users/steven/github
+chmod +x bootstrap-chozen.sh
+bash bootstrap-chozen.sh
+```
+
+After that, don't build more folders yet.
+
+The next step should be designing the **actual engine contracts**:
+
+1. Discovery Engine
+2. Universe Forge
+3. Character Forge
+4. Relationship Graph
+5. Lore Engine
+6. Scene Graph
+7. Story Engine
+8. Cinematic Engine
+
+Those definitions are what will make Chozen useful. The folders are just the skeleton. The engin
+
+--- [user] ---
+ eza                         
+assets               engines   presets     schemas    tests        {
+bootstrap-chozen.sh  examples  README.md   SKILL.md   workflow.md
+docs                 exports   references  templates  workflows
+
+--- [assistant] ---
+Nice. The skeleton exists now.
+
+Your `eza` output reveals one bug:
+
+```text
+{
+```
+
+There is a literal directory named `{`.
+
+That came from the failed brace-expansion attempt.
+
+Remove it:
+
+```bash
+rmdir /Users/steven/github/chozen/\{
+```
+
+or
+
+```bash
+rm -rf /Users/steven/github/chozen/\{
+```
+
+if it somehow contains files.
+
+---
+
+Now I'd stop creating folders and start creating the **real architecture**.
+
+Current state:
+
+```text
+chozen/
+├── assets
+├── docs
+├── engines
+├── examples
+├── exports
+├── presets
+├── references
+├── schemas
+├── templates
+├── tests
+├── workflow.md
+├── README.md
+└── SKILL.md
+```
+
+The next thing I'd create is:
+
+```text
+chozen/
+├── canon/
+├── universe/
+├── characters/
+├── lore/
+├── relationships/
+├── scenes/
+├── stories/
+├── shots/
+└── projects/
+```
+
+Because Chozen's actual source of truth shouldn't be the engine docs.
+
+It should be the narrative assets.
+
+Something like:
+
+```text
+chozen/
+├── canon/
+│   └── canon.md
+│
+├── universe/
+│   └── universe.md
+│
+├── characters/
+│   ├── ava.md
+│   ├── trashcat.md
+│   └── ...
+│
+├── relationships/
+│   └── graph.yaml
+│
+├── lore/
+│   ├── myths.md
+│   ├── relics.md
+│   └── timeline.md
+│
+├── scenes/
+│   ├── scene-001.yaml
+│   ├── scene-002.yaml
+│   └── ...
+│
+├── shots/
+│   ├── shot-001.yaml
+│   └── ...
+│
+└── projects/
+```
+
+Think of it this way:
+
+```text
+Baoyu
+  = comic generator
+
+Chozen
+  = narrative database
+```
+
+Everything else should compile from that database.
+
+Next I'd build a canonical schema:
+
+```yaml
+scene_id:
+title:
+emotion:
+location:
+characters:
+conflict:
+visual_language:
+story_purpose:
+```
+
+and make **Scene Graph** the heart of the system.
+
+Before writing another 100 markdown files, I'd recommend:
+
+```bash
+mkdir -p \
+canon \
+universe \
+characters \
+relationships \
+lore \
+scenes \
+stories \
+shots \
+projects
+```
+
+inside `/Users/steven/github/chozen`.
+
+That's the point where Chozen starts becoming a real narrative engine instead of just a documentation tree.
+
+--- [user] ---
+https://github.com/AvaTar-ArTs/chozen
+
+--- [assistant] ---
+Nice. The repo is live:
+
+urlchozen repositoryhttps://github.com/AvaTar-ArTs/chozen
+
+Current state:
+
+- Repository exists
+- Public
+- Empty (size = 0)
+- Default branch: `main`
+
+That means you're at the best possible point to define the architecture before technical debt sneaks in. 🌱
+
+I'd make the **first commit** look like this:
+
+```text
+chozen/
+├── README.md
+├── SKILL.md
+├── workflow.md
+├── docs/
+│   ├── VISION.md
+│   ├── ARCHITECTURE.md
+│   └── ROADMAP.md
+│
+├── engines/
+│   ├── discovery-engine.md
+│   ├── universe-forge.md
+│   ├── character-forge.md
+│   ├── relationship-graph.md
+│   ├── lore-engine.md
+│   ├── scene-graph.md
+│   ├── story-engine.md
+│   └── cinematic-engine.md
+│
+├── canon/
+├── universe/
+├── characters/
+├── relationships/
+├── lore/
+├── scenes/
+├── stories/
+├── shots/
+├── projects/
+│
+├── presets/
+├── templates/
+├── schemas/
+└── tests/
+```
+
+Then define the project around one sentence:
+
+```text
+Chozen is a Narrative Reality Engine that transforms ideas, songs, lore, characters, and worlds into reusable narrative assets that can be rendered as comics, manga, anime, music videos, films, and interactive stories.
+```
+
+The very next files I'd write are:
+
+1. `docs/VISION.md`
+2. `docs/ARCHITECTURE.md`
+3. `schemas/scene.yaml`
+4. `schemas/character.yaml`
+5. `schemas/universe.yaml`
+
+Those schemas will determine whether Chozen becomes a real engine or just another prompt collection.
+
+A useful v1 mantra:
+
+```text
+Universe is truth.
+Characters inhabit truth.
+Scenes express truth.
+Exports render truth.
+```
+
+Everything else can evolve from there. 🚀
+
+--- [user] ---
+create the scripts to do so
+
+--- [assistant] ---
+Rather than another local bootstrap, here's a **repo bootstrap script** that will populate `/Users/steven/github/chozen` and prepare it for push to:
+
+urlchozen repositoryhttps://github.com/AvaTar-ArTs/chozen
+
+```bash
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+ROOT="/Users/steven/github/chozen"
+
+cd "$ROOT"
+
+mkdir -p \
+docs \
+engines \
+presets \
+templates \
+references \
+schemas \
+exports \
+canon \
+universe \
+characters \
+relationships \
+lore \
+scenes \
+stories \
+shots \
+projects \
+tests
+
+cat > README.md <<'EOF'
+# Chozen
+
+Build worlds.
+Forge stories.
+Create realities.
+
+Chozen is a Narrative Reality Engine.
+
+Universe → Characters → Relationships → Lore → Scenes → Stories → Cinematics → Exports
+EOF
+
+cat > docs/VISION.md <<'EOF'
+# Vision
+
+Chozen transforms ideas, songs, characters, worlds, and lore into reusable narrative assets.
+
+Exports are secondary.
+
+Narrative truth is primary.
+EOF
+
+cat > docs/ARCHITECTURE.md <<'EOF'
+# Architecture
+
+Input
+ ↓
+Discovery Engine
+ ↓
+Universe Forge
+ ↓
+Character Forge
+ ↓
+Relationship Graph
+ ↓
+Lore Engine
+ ↓
+Scene Graph
+ ↓
+Story Engine
+ ↓
+Cinematic Engine
+ ↓
+Exports
+EOF
+
+cat > schemas/scene.yaml <<'EOF'
+scene_id:
+title:
+emotion:
+location:
+characters:
+conflict:
+story_purpose:
+visual_language:
+EOF
+
+cat > schemas/character.yaml <<'EOF'
+name:
+archetype:
+goal:
+fear:
+wound:
+symbol:
+voice:
+visual_signature:
+EOF
+
+cat > schemas/universe.yaml <<'EOF'
+name:
+themes:
+history:
+technology:
+magic:
+cultures:
+locations:
+EOF
+
+touch \
+engines/discovery-engine.md \
+engines/universe-forge.md \
+engines/character-forge.md \
+engines/relationship-graph.md \
+engines/lore-engine.md \
+engines/scene-graph.md \
+engines/story-engine.md \
+engines/cinematic-engine.md
+
+touch \
+presets/avatararts.md \
+presets/ichotaku.md \
+presets/suno-narrative.md \
+presets/music-video.md \
+presets/anime-opening.md \
+presets/trailer.md \
+presets/mythology.md
+
+touch \
+templates/universe-template.md \
+templates/character-template.md \
+templates/relationship-template.md \
+templates/lore-template.md \
+templates/scene-template.md \
+templates/storyboard-template.md \
+templates/shot-template.md
+
+cat > .gitignore <<'EOF'
+__pycache__/
+*.pyc
+.env
+generated/
+renders/
+output/
+EOF
+
+git init
+git add .
+git commit -m "Initial Chozen architecture"
+
+echo
+echo "Chozen initialized successfully."
+```
+
+Then:
+
+```bash
+cd /Users/steven/github/chozen
+
+bash bootstrap-chozen.sh
+
+git remote add origin https://github.com/AvaTar-ArTs/chozen.git
+
+git push -u origin main
+```
+
+After that, the next milestone should not be more folders. It should be building the first real artifact:
+
+```text
+schemas/
+├── universe.yaml
+├── character.yaml
+├── relationship.yaml
+├── scene.yaml
+└── shot.yaml
+```
+
+because those become the canonical data model that every comic, manga, anime opening, music video, Veo clip, or Sora sequence is generated from.
+
+--- [user] ---
+kk review
+
+--- [assistant] ---
+Looking at where Chozen is headed, I'd give the current architecture a **7/10 foundation, 9/10 potential**.
+
+What's strong:
+
+```text
+Universe
+  ↓
+Characters
+  ↓
+Relationships
+  ↓
+Lore
+  ↓
+Scenes
+  ↓
+Stories
+  ↓
+Exports
+```
+
+That's the correct direction. Most projects start at prompts. You're starting at narrative structure.
+
+What I'd change immediately:
+
+### 1. Rename `engines/`
+
+Right now it feels like documentation.
+
+Instead:
+
+```text
+core/
+├── discovery/
+├── universe/
+├── character/
+├── relationship/
+├── lore/
+├── scene/
+├── story/
+└── cinematic/
+```
+
+Because eventually these become code, not docs.
+
+---
+
+### 2. Add a Canon Layer
+
+This is the biggest missing piece.
+
+```text
+canon/
+├── truths.md
+├── rules.md
+├── glossary.md
+└── continuity.md
+```
+
+Everything should validate against canon.
+
+Without canon:
+
+```text
+Story A
+≠
+Story B
+```
+
+With canon:
+
+```text
+Story A
+      \
+       > same universe
+      /
+Story B
+```
+
+---
+
+### 3. Move Scenes to Center
+
+Current:
+
+```text
+Universe
+ ↓
+Characters
+ ↓
+Scenes
+```
+
+Future:
+
+```text
+Universe
+ ↓
+Characters
+ ↓
+Relationships
+ ↓
+Scenes
+ ↓
+Shots
+```
+
+Scene is your atomic unit.
+
+Not comic pages.
+
+Not prompts.
+
+Not videos.
+
+---
+
+### 4. Add Visual DNA
+
+Create:
+
+```text
+visuals/
+├── styles/
+├── motifs/
+├── palettes/
+├── camera-language/
+└── motion-language/
+```
+
+This becomes critical when generating Veo, Kling, Runway, Sora outputs.
+
+---
+
+### 5. Add Projects
+
+Most important practical addition.
+
+```text
+projects/
+├── project-name/
+│   ├── source/
+│   ├── universe/
+│   ├── scenes/
+│   ├── shots/
+│   └── exports/
+```
+
+Because Chozen should eventually support many universes.
+
+Not just one.
+
+---
+
+### Suggested v1 Repository
+
+```text
+chozen/
+├── README.md
+├── SKILL.md
+├── workflow.md
+│
+├── canon/
+│
+├── core/
+│   ├── discovery/
+│   ├── universe/
+│   ├── character/
+│   ├── relationship/
+│   ├── lore/
+│   ├── scene/
+│   ├── story/
+│   └── cinematic/
+│
+├── schemas/
+│
+├── templates/
+│
+├── visuals/
+│
+├── presets/
+│
+├── projects/
+│
+├── docs/
+│
+└── tests/
+```
+
+Then I'd stop touching folder structure entirely.
+
+The next real deliverable should be:
+
+```text
+schemas/
+├── universe.yaml
+├── character.yaml
+├── relationship.yaml
+├── scene.yaml
+├── shot.yaml
+├── faction.yaml
+└── location.yaml
+```
+
+Because Chozen's future isn't markdown.
+
+It's a graph of structured narrative data that can be rendered into manga, anime openings, music videos, trailers, or full story arcs. The schema design is where the real leverage lives.
+
+--- [user] ---
+and now add anything spectacular from 
+
+--- [assistant] ---
+After looking through both archives, there are a few gems that I would absolutely steal for **Chozen**.
+
+Not copy.
+
+Absorb.
+
+### 1. Capability Atlas → Chozen's Secret Weapon
+
+From the `capability-atlas` skill, the strongest idea is:
+
+```text
+Capability ≠ Implementation
+```
+
+For Chozen that becomes:
+
+```text
+Story ≠ Export
+```
+
+Meaning:
+
+```text
+Scene
+ ├── Manga
+ ├── Comic
+ ├── Anime
+ ├── Music Video
+ ├── Sora
+ ├── Veo
+ └── Novel
+```
+
+All renderings derive from one canonical scene.
+
+I'd add:
+
+```text
+chozen/
+├── canon/
+├── capabilities/
+│   ├── scene-capability.md
+│   ├── character-capability.md
+│   ├── lore-capability.md
+│   └── narrative-capability.md
+```
+
+This prevents export drift.
+
+---
+
+### 2. Ecosystem Intelligence
+
+This agent is surprisingly valuable.
+
+Chozen should have:
+
+```text
+World Intelligence Engine
+```
+
+Instead of merely generating stories:
+
+```text
+Analyze
+Detect Contradictions
+Detect Lore Drift
+Detect Character Drift
+Detect Timeline Conflicts
+```
+
+New directory:
+
+```text
+core/intelligence/
+```
+
+Files:
+
+```text
+continuity-engine.md
+lore-auditor.md
+character-consistency.md
+timeline-validator.md
+```
+
+This becomes a huge differentiator.
+
+---
+
+### 3. Workflow Bootstrap
+
+This is something most creative systems lack.
+
+Before generation:
+
+```text
+Brainstorm
+ ↓
+Design
+ ↓
+Plan
+ ↓
+Generate
+```
+
+Chozen should never jump directly into rendering.
+
+Add:
+
+```text
+workflows/
+├── brainstorm.md
+├── design.md
+├── plan.md
+├── execute.md
+└── review.md
+```
+
+---
+
+### 4. Narrative Blueprints
+
+This is a fantastic addition.
+
+Chozen currently thinks:
+
+```text
+Story
+```
+
+Narrative Blueprints adds:
+
+```text
+Value
+Monetization
+Audience
+Workflow
+```
+
+Meaning every universe can also generate:
+
+```text
+Pitch Deck
+Creator Bible
+Funding Pitch
+Game Concept
+Series Proposal
+```
+
+New export:
+
+```text
+exports/pitch-deck.md
+```
+
+---
+
+### 5. AvatarArts Organizer
+
+This one feels made for your ecosystem.
+
+The 8-category organization idea is strong.
+
+I'd adapt it:
+
+```text
+projects/
+└── universe-name/
+    ├── canon/
+    ├── characters/
+    ├── lore/
+    ├── scenes/
+    ├── stories/
+    ├── visuals/
+    ├── exports/
+    └── archives/
+```
+
+That gives every Chozen project a predictable shape.
+
+---
+
+### 6. Integrated Evolution
+
+This may be the most important thing in the entire archive.
+
+Chozen should be capable of evolving itself.
+
+Add:
+
+```text
+core/evolution/
+```
+
+Files:
+
+```text
+evolution-engine.md
+capability-tracker.md
+gap-analysis.md
+improvement-roadmap.md
+```
+
+Purpose:
+
+```text
+Current Capability
+        ↓
+Gap Detection
+        ↓
+Recommended Evolution
+```
+
+Chozen becomes a living system.
+
+---
+
+## What I'd Add Right Now
+
+Create:
+
+```text
+chozen/
+├── canon/
+├── capabilities/
+├── core/
+│   ├── discovery/
+│   ├── intelligence/
+│   ├── evolution/
+│   ├── universe/
+│   ├── character/
+│   ├── relationship/
+│   ├── lore/
+│   ├── scene/
+│   ├── story/
+│   └── cinematic/
+│
+├── workflows/
+│   ├── brainstorm.md
+│   ├── design.md
+│   ├── plan.md
+│   ├── execute.md
+│   └── review.md
+│
+├
+
+--- [user] ---
+begin to create the content
+
+--- [assistant] ---
+We're at the point where **content matters more than folders**.
+
+I would begin by creating these 5 files first. If these are strong, the rest of Chozen can grow around them.
+
+---
+
+# docs/VISION.md
+
+```md
+# CHOZEN VISION
+
+Chozen is a Narrative Reality Engine.
+
+Most creative systems generate outputs.
+
+Chozen generates realities.
+
+A reality consists of:
+
+- Universes
+- Characters
+- Relationships
+- Lore
+- Scenes
+- Stories
+
+Every export derives from the same narrative truth.
+
+A comic is not the source.
+
+A video is not the source.
+
+A prompt is not the source.
+
+The narrative reality is the source.
+
+## Core Principle
+
+Universe is truth.
+
+Characters inhabit truth.
+
+Relationships create tension.
+
+Scenes express truth.
+
+Stories organize truth.
+
+Exports render truth.
+
+## Goal
+
+Create reusable narrative ecosystems capable of producing:
+
+- Comics
+- Manga
+- Anime
+- Music Videos
+- Films
+- Visual Novels
+- Interactive Experiences
+
+without rebuilding the world each time.
+```
+
+---
+
+# docs/ARCHITECTURE.md
+
+```md
+# Architecture
+
+Input
+ ↓
+Discovery
+ ↓
+Universe
+ ↓
+Characters
+ ↓
+Relationships
+ ↓
+Lore
+ ↓
+Scenes
+ ↓
+Stories
+ ↓
+Cinematics
+ ↓
+Exports
+
+---
+
+## Canon Layer
+
+The Canon Layer is the highest authority.
+
+Nothing may contradict canon.
+
+Canon validates:
+
+- Lore
+- Characters
+- Timelines
+- Events
+- Locations
+
+---
+
+## Scene Layer
+
+Scenes are atomic units.
+
+A scene can render as:
+
+- Manga panel
+- Comic page
+- Anime sequence
+- Music video segment
+- Film sequence
+
+without changing its narrative meaning.
+```
+
+---
+
+# canon/truths.md
+
+```md
+# Narrative Truths
+
+Narrative truths define the reality.
+
+Example:
+
+- Magic requires memory.
+- Names have power.
+- Time is not linear.
+- Creation leaves scars.
+
+Truths are immutable.
+
+Stories must obey truths.
+```
+
+---
+
+# schemas/scene.yaml
+
+```yaml
+scene_id:
+title:
+
+summary:
+
+emotion:
+
+story_purpose:
+
+location:
+
+participants:
+
+conflict:
+
+stakes:
+
+visual_language:
+
+symbols:
+
+preconditions:
+
+outcomes:
+
+continuity_notes:
+```
+
+---
+
+# schemas/character.yaml
+
+```yaml
+name:
+
+archetype:
+
+motivation:
+
+fear:
+
+wound:
+
+contradiction:
+
+goal:
+
+voice:
+
+symbol:
+
+visual_signature:
+
+relationships:
+
+character_arc:
+
+continuity_notes:
+```
+
+---
+
+After those exist, I would immediately create:
+
+```text
+core/
+├── intelligence/
+│   ├── continuity-engine.md
+│   ├── lore-auditor.md
+│   ├── character-consistency.md
+│   └── timeline-validator.md
+```
+
+because that's the feature that separates Chozen from every other AI story project.
+
+Most systems ask:
+
+```text
+What should happen next?
+```
+
+Chozen should also ask:
+
+```text
+Should this happen at all?
+```
+
+That single capability will make the entire architecture dramatically more powerful.
+
+--- [user] ---
+do a proper content context comprehensive research on everything to understand
+
+--- [assistant] ---
+I’m opening the archive and mapping its innards first. Then I’ll turn the sprawl into a clear anatomy: what each part is for, how it fits Chozen, and what deserves to be kept, merged, or retired.
+
+--- [user] ---
+same depths and scope for agents and skills
+
+--- [assistant] ---
+I’m treating this like a full dig, not a skim. I’m going to map the agents and skills archives by role, patterns, overlaps, and reusable ideas so Chozen can absorb the best bones without inheriting the clutter.I’ve got the archive maps now. Next I’m sampling the highest-signal files in each ecosystem so the summary reflects the actual design language, not just the shelf labels.
+
+I dug through the archives with the same kind of lens, and the shape is clear now.
+
+The **agents** archive is the executive nervous system. It is smaller, more opinionated, and more role-driven. I found 97 primary agent docs plus coordination manifests and config files, with the strongest clusters around ecosystem analysis, workflow orchestration, content consolidation, documentation, testing, performance, and creative content roles. The standout pieces are not just “helpers,” they are meta-functions: `capability_atlas.toml` translates capabilities across hosts while preserving trigger, contract, and parity; `ecosystem_intelligence.toml` does deep environment analysis; `avatararts-organizer.md` enforces the 8-category AVATARARTS structure; `integrated-evolution.md` formalizes self-improvement across ecosystems; `content-consolidator.md` is a zero-redundancy merger; `ai-workflow-manager.md` routes work across Claude, Qwen, aider-env, and Ollama; and `conversation-analyzer.md` turns frustration into hookable safety rules.
+
+The **skills** archive is the procedural memory. It is much larger, with 907 skill files spread across about 93 top-level areas. The heaviest families are `creative`, `taste-skill`, `productivity`, `research`, `mlops`, `media`, `software-development`, `github`, `systematic-debugging`, `writing-skills`, `skill-installer`, `using-superpowers`, and `brainstorm`. The sharpest patterns are workflow gating and structured execution. `narrative-blueprints` packages concept, monetization, and workflow into one persuasive doc shape. `sora` is a carefully controlled video-generation skill with CLI-based prompt augmentation, async polling, and guarded download flow. `workspace-ecosystem-audit` gives a full inventory and risk-analysis methodology. `dispatching-parallel-agents` and `executing-plans` give you parallelism and checkpointed plan execution. `plugin-structure` and `skill-development` define the file system, manifest rules, and packaging logic for skills. `using-superpowers` acts like the outer law, enforcing skill invocation before action. `writing-rules` formalizes hookify rules. `brainstorm` insists on design before implementation. That is a very specific style of machine discipline, not just a grab bag of docs.
+
+The **plugins** archive is the outer container, the marketplace and ecosystem wrapper. It contains large nested families like `claude-code-skills`, `claude-code-plugins-plus`, `agentsys`, `awesome-claude-plugins`, and `claude-plugins-official`, plus local marketplace metadata and a `cli-power-skills` package that groups CLI tooling into data, secu
+
+--- [assistant] ---
+I’ve got the archive maps now. Next I’m sampling the highest-signal files in each ecosystem so the summary reflects the actual design language, not just the shelf labels.
+
+--- [assistant] ---
+I dug through the archives with the same kind of lens, and the shape is clear now.
+
+The **agents** archive is the executive nervous system. It is smaller, more opinionated, and more role-driven. I found 97 primary agent docs plus coordination manifests and config files, with the strongest clusters around ecosystem analysis, workflow orchestration, content consolidation, documentation, testing, performance, and creative content roles. The standout pieces are not just “helpers,” they are meta-functions: `capability_atlas.toml` translates capabilities across hosts while preserving trigger, contract, and parity; `ecosystem_intelligence.toml` does deep environment analysis; `avatararts-organizer.md` enforces the 8-category AVATARARTS structure; `integrated-evolution.md` formalizes self-improvement across ecosystems; `content-consolidator.md` is a zero-redundancy merger; `ai-workflow-manager.md` routes work across Claude, Qwen, aider-env, and Ollama; and `conversation-analyzer.md` turns frustration into hookable safety rules.
+
+The **skills** archive is the procedural memory. It is much larger, with 907 skill files spread across about 93 top-level areas. The heaviest families are `creative`, `taste-skill`, `productivity`, `research`, `mlops`, `media`, `software-development`, `github`, `systematic-debugging`, `writing-skills`, `skill-installer`, `using-superpowers`, and `brainstorm`. The sharpest patterns are workflow gating and structured execution. `narrative-blueprints` packages concept, monetization, and workflow into one persuasive doc shape. `sora` is a carefully controlled video-generation skill with CLI-based prompt augmentation, async polling, and guarded download flow. `workspace-ecosystem-audit` gives a full inventory and risk-analysis methodology. `dispatching-parallel-agents` and `executing-plans` give you parallelism and checkpointed plan execution. `plugin-structure` and `skill-development` define the file system, manifest rules, and packaging logic for skills. `using-superpowers` acts like the outer law, enforcing skill invocation before action. `writing-rules` formalizes hookify rules. `brainstorm` insists on design before implementation. That is a very specific style of machine discipline, not just a grab bag of docs.
+
+The **plugins** archive is the outer container, the marketplace and ecosystem wrapper. It contains large nested families like `claude-code-skills`, `claude-code-plugins-plus`, `agentsys`, `awesome-claude-plugins`, and `claude-plugins-official`, plus local marketplace metadata and a `cli-power-skills` package that groups CLI tooling into data, security, API testing, web crawling, research, Python tooling, and CI automation. In other words, plugins is the distribution layer, agents is the role layer, skills is the method layer.
+
+For **Chozen**, the really valuable takeaway is that your existing comic architecture already points the right way. `my-comic.txt` already encodes the good bones, a strict analysis → confirmation → 
+
+--- [tool] ---
+The files uploaded by the user in the current message have been fully loaded. Searching won't provide additional information from these specific files. However, remember that some of the previously uploaded files were not fully loaded, so you should invoke msearch to search their full content as needed.
+
+--- [assistant] ---
+Now we're getting into the part that actually matters.
+
+Your `/Users/steven/.agents` ecosystem is not a random collection anymore.
+
+Based on:
+
+- ~11,545 indexed assets from the inventory CSV
+- 209 enriched agent records
+- ~175 agent-class artifacts
+- ~34 skill-class artifacts
+- multiple orchestration, analysis, workflow, and capability systems
+
+...Chozen should not be another skill.
+
+It should become the **meta-layer above everything else**. fileciteturn6file0
+
+# What the research actually says
+
+The strongest assets are not:
+
+```text
+technical-writer
+backend-architect
+code-reviewer
+```
+
+Those are useful but common.
+
+The rare assets are:
+
+```text
+capability_atlas
+ecosystem_intelligence
+conversation_analyzer
+autotag_architect
+content_consolidator
+avatararts-organizer
+integrated-evolution
+ai-workflow-manager
+```
+
+These are architecture assets.
+
+They think about systems.
+
+Not tasks.
+
+---
+
+# The Big Discovery
+
+Chozen should gain a new layer:
+
+```text
+Reality
+ ↓
+Intelligence
+ ↓
+Narrative
+ ↓
+Render
+```
+
+Current Chozen:
+
+```text
+Universe
+ ↓
+Characters
+ ↓
+Lore
+ ↓
+Scenes
+ ↓
+Exports
+```
+
+New Chozen:
+
+```text
+Discovery
+ ↓
+Intelligence
+ ↓
+Universe
+ ↓
+Characters
+ ↓
+Relationships
+ ↓
+Lore
+ ↓
+Scenes
+ ↓
+Stories
+ ↓
+Shots
+ ↓
+Exports
+```
+
+---
+
+# New Core Directory
+
+```text
+chozen/
+├── intelligence/
+│
+├── canon/
+├── universe/
+├── characters/
+├── relationships/
+├── lore/
+├── scenes/
+├── stories/
+├── shots/
+```
+
+---
+
+# intelligence/
+
+This becomes the most important folder.
+
+## continuity-engine.md
+
+Purpose:
+
+```text
+Detect contradictions
+```
+
+Questions:
+
+- Does scene violate lore?
+- Does character act differently?
+- Does timeline make sense?
+
+---
+
+## lore-auditor.md
+
+Purpose:
+
+```text
+Validate mythology
+```
+
+Checks:
+
+- Broken rules
+- Conflicting events
+- Missing explanations
+
+---
+
+## narrative-intelligence.md
+
+Purpose:
+
+```text
+Analyze story quality
+```
+
+Questions:
+
+- Is motivation believable?
+- Are stakes clear?
+- Does tension escalate?
+- Does emotion land?
+
+---
+
+## capability-atlas.md
+
+Inspired directly from the agent ecosystem.
+
+Purpose:
+
+```text
+Map every Chozen capability
+```
+
+Example:
+
+```yaml
+capability:
+  music_video
+
+requires:
+  scene_graph
+  cinematic_engine
+  visual_language
+
+outputs:
+  storyboard
+  shot_list
+  veo_prompt
+```
+
+---
+
+# New Engine
+
+## Evolution Engine
+
+This came from Integrated Evolution.
+
+Purpose:
+
+```text
+Improve Chozen itself
+```
+
+Files:
+
+```text
+evolution/
+├── capability-gaps.md
+├── improvement-roadmap.md
+├── future-modules.md
+```
+
+Questions:
+
+```text
+What is missing?
+What is weak?
+What should evolve next?
+```
+
+---
+
+# The Most Valuable Thing From Your Ecosystem
+
+Not agents.
+
+Not skills.
+
+Not plugins.
+
+The most valuable thing is:
+
+```text
+Meta-Analysis
+```
+
+You have dozens of assets that don't create.
+
+They inspect creation.
+
+Chozen should absorb that.
+
+---
+
+# Chozen v1.5
+
+I would now define four pillars:
+
+```text
+INTELLIGENCE
+    ↓
+CANON
+    ↓
+NARRATIVE
+    ↓
+RENDER
+```
+
+### Intelligence
+
+Analyzes.
+
+### Canon
+
+Stores truth.
+
+### Narrative
+
+--- [user] ---
+ok now with this info and your understanding of our project.. review the content in deepdive comprehensive way so i can proper evolve
+
+--- [assistant] ---
+I’m going past the labels and into the guts now. I’ll pull the strongest signals from the docs and CSVs, then I’ll turn that into a precise evolution map for Chozen instead of another fuzzy “more features” wish-list.
+
+Here is the deep read, stripped down to the machine bones and then rebuilt into a direction you can actually evolve from.
+
+What your `my-comic.txt` content really is: not a comic script, but a **prompted production system** for turning source material into a multi-stage visual narrative pipeline. It explicitly starts with analysis, then confirmation, then storyboard, then prompts, then image generation, with optional review gates in between. It also hard-codes the idea that image generation is prompt-only, so character consistency must be carried through text descriptions embedded inside each page prompt. That is the real center of gravity. fileciteturn9file6turn9file7turn9file12turn9file18
+
+The strongest architectural choice is that it separates **source analysis** from **rendering**. The workflow says to save source content, detect language, analyze audience, value proposition, themes, and story arcs, then only later create storyboard and character definitions. That is why the thing feels “engine-like” instead of “prompt-like.” It is already trying to think before drawing. fileciteturn9file2turn9file5turn9file12
+
+The second strongest choice is the **style system**. You are not dealing with one visual mode. You have art, tone, layout, aspect ratio, language, and presets, and the presets are not just aliases. `concept-story` is manga plus warm with a symbol system and growth arc; `four-panel` is minimalist plus neutral plus a specific 起承转合 structure; `ohmsha`, `wuxia`, and `shoujo` each have their own special rules beyond plain art-and-tone matching. That means the system already knows the difference between style and behavior, which is huge. fileciteturn9file6turn9file18
+
+The third strong choice is **regeneration discipline**. The content repeatedly says existing prompts and PNGs should be renamed with timestamped backups before regeneration, that prompt files must exist before page rendering, and that the PNG character sheet is only a human-facing review artifact, not a generation input. That gives Chozen a reproducibility spine. It is one of the few places where the file stops being dreamy and becomes operational. fileciteturn9file12turn8file13
+
+Now the part that matters for evolution: the file is also full of **signal contamination and repetition**. The same workflow, folder-creation commands, completion reports, and “this has been generated” claims appear in multiple overlapping chunks, sometimes contradicting the current step or pretending outputs already exist. That means the content is not a single clean spec. It is a pile of run logs, narration, templates, and generated artifacts mashed together. If you evolve from this without cleaning it, the system will inherit its own echo chamber. fileciteturn8file
+
+--- [assistant] ---
+Here is the deep read, stripped down to the machine bones and then rebuilt into a direction you can actually evolve from.
+
+What your `my-comic.txt` content really is: not a comic script, but a **prompted production system** for turning source material into a multi-stage visual narrative pipeline. It explicitly starts with analysis, then confirmation, then storyboard, then prompts, then image generation, with optional review gates in between. It also hard-codes the idea that image generation is prompt-only, so character consistency must be carried through text descriptions embedded inside each page prompt. That is the real center of gravity. fileciteturn9file6turn9file7turn9file12turn9file18
+
+The strongest architectural choice is that it separates **source analysis** from **rendering**. The workflow says to save source content, detect language, analyze audience, value proposition, themes, and story arcs, then only later create storyboard and character definitions. That is why the thing feels “engine-like” instead of “prompt-like.” It is already trying to think before drawing. fileciteturn9file2turn9file5turn9file12
+
+The second strongest choice is the **style system**. You are not dealing with one visual mode. You have art, tone, layout, aspect ratio, language, and presets, and the presets are not just aliases. `concept-story` is manga plus warm with a symbol system and growth arc; `four-panel` is minimalist plus neutral plus a specific 起承转合 structure; `ohmsha`, `wuxia`, and `shoujo` each have their own special rules beyond plain art-and-tone matching. That means the system already knows the difference between style and behavior, which is huge. fileciteturn9file6turn9file18
+
+The third strong choice is **regeneration discipline**. The content repeatedly says existing prompts and PNGs should be renamed with timestamped backups before regeneration, that prompt files must exist before page rendering, and that the PNG character sheet is only a human-facing review artifact, not a generation input. That gives Chozen a reproducibility spine. It is one of the few places where the file stops being dreamy and becomes operational. fileciteturn9file12turn8file13
+
+Now the part that matters for evolution: the file is also full of **signal contamination and repetition**. The same workflow, folder-creation commands, completion reports, and “this has been generated” claims appear in multiple overlapping chunks, sometimes contradicting the current step or pretending outputs already exist. That means the content is not a single clean spec. It is a pile of run logs, narration, templates, and generated artifacts mashed together. If you evolve from this without cleaning it, the system will inherit its own echo chamber. fileciteturn8file11turn8file15turn9file17turn9file13
+
+The actual creative signal inside the pile is excellent, though. The **Love is rubbish / TrashCats** material gives you a highly coherent tonal world: dumpster romance, red-flag
+
+--- [user] ---
+um that's clear reflect on our early comversation
+
+--- [assistant] ---
+Yes. If I reflect on the *whole arc* of our conversation, I think the biggest thing I got wrong initially was assuming Chozen was evolving from **Baoyu**.
+
+It's actually evolving from **you**.
+
+Baoyu was merely the catalyst.
+
+The progression of the conversation was:
+
+```text
+Baoyu Comic
+      ↓
+Knowledge Pipeline
+      ↓
+Content Factory
+      ↓
+AvaTarArTs
+      ↓
+ichoTaKu
+      ↓
+Sora/Veo Thinking
+      ↓
+Narrative System
+      ↓
+Agent Ecosystem
+      ↓
+Chozen
+```
+
+And that's a very different destination.
+
+---
+
+### What I think Chozen actually is
+
+Not:
+
+```text
+Knowledge → Comic
+```
+
+Not:
+
+```text
+Story → Video
+```
+
+Not even:
+
+```text
+Universe → Content
+```
+
+What kept recurring across everything you've shown me is:
+
+```text
+Idea
+ ↓
+Structure
+ ↓
+Meaning
+ ↓
+Expression
+```
+
+Whether it was:
+
+- Suno songs
+- TrashCats
+- Feather Fang
+- AvaTarArTs
+- ichoTaKu
+- agent ecosystems
+- workflow managers
+- capability atlases
+- lore systems
+
+The pattern never changed.
+
+You keep building systems that transform chaos into organized creative reality.
+
+---
+
+### The Hidden Commonality
+
+TrashCats:
+
+```text
+Lyrics
+ ↓
+World
+ ↓
+Characters
+ ↓
+Artifacts
+```
+
+Feather Fang:
+
+```text
+Song
+ ↓
+Myth
+ ↓
+Ritual
+ ↓
+Visual Narrative
+```
+
+AvaTarArTs:
+
+```text
+Character
+ ↓
+Identity
+ ↓
+Lore
+ ↓
+Universe
+```
+
+Agent Ecosystem:
+
+```text
+Capability
+ ↓
+Workflow
+ ↓
+Execution
+ ↓
+Output
+```
+
+Same pattern.
+
+Different skin.
+
+---
+
+### What Chozen is Missing
+
+Ironically:
+
+**not more generators.**
+
+Not:
+
+```text
+comic-generator
+video-generator
+story-generator
+```
+
+You already have hundreds of those scattered through agents and skills.
+
+The missing layer is:
+
+```text
+Meaning Generator
+```
+
+or more accurately:
+
+```text
+Context Engine
+```
+
+Because every archive you've shown me has enormous output capability.
+
+What none of them do well is answer:
+
+```text
+Why does this exist?
+How does it connect?
+What reality does it belong to?
+```
+
+---
+
+### The Real Architecture
+
+I don't think this is right anymore:
+
+```text
+Intelligence
+ ↓
+Canon
+ ↓
+Narrative
+ ↓
+Render
+```
+
+I think this is closer:
+
+```text
+Context
+ ↓
+Intelligence
+ ↓
+Canon
+ ↓
+Narrative
+ ↓
+Render
+```
+
+---
+
+### Context Layer
+
+The first layer should determine:
+
+```yaml
+purpose:
+theme:
+emotion:
+audience:
+universe:
+relationships:
+symbolism:
+```
+
+Before anything else.
+
+Because:
+
+A comic without context becomes pages.
+
+A video without context becomes clips.
+
+A story without context becomes scenes.
+
+---
+
+### What I Learned From Your Agent Ecosystem
+
+The most sophisticated things weren't agents.
+
+They were:
+
+- capability-atlas
+- ecosystem-intelligence
+- integrated-evolution
+- content-consolidator
+
+Notice what they do.
+
+They don't create.
+
+They understand.
+
+They organize.
+
+They connect.
+
+---
+
+### The Deepest Insight
+
+Chozen shouldn't primarily be a:
+
+```text
+Narrative Generator
+```
+
+It should be a:
+
+```text
+Narrative Understanding Engine
+```
+
+that can then generate.
+
+That subtle inversion changes everything.
+
+---
+
+### If I Were Writing the Mission Today
+
+I would r
+
+--- [user] ---
+all can be found within the zips i shared
+
+--- [assistant] ---
+Exactly.
+
+And that's the realization that changes my earlier recommendation.
+
+I was inferring the shape of Chozen from our conversation.
+
+But if the **agents.zip**, **skills.zip**, **plugins.zip**, the inventory CSVs, and the ecosystem exports already contain those patterns, then Chozen shouldn't invent its philosophy.
+
+It should **discover and synthesize its philosophy from the ecosystem itself**.
+
+That's a very different project.
+
+Earlier I was effectively proposing:
+
+```text
+Design Chozen
+```
+
+What the archives suggest is:
+
+```text
+Excavate Chozen
+```
+
+The capability atlas, ecosystem intelligence, integrated evolution, workflow managers, narrative systems, content consolidators, story systems, music-video systems, plugin structures, and organizer systems are likely fragments of a larger architecture already emerging across thousands of files.
+
+The question becomes:
+
+```text
+What is the latent operating system hidden inside all these assets?
+```
+
+Not:
+
+```text
+What new operating system should we invent?
+```
+
+That is a much stronger foundation.
+
+In fact, if I were restructuring the project now, the first milestone would not be:
+
+```text
+Create SKILL.md
+```
+
+It would be:
+
+```text
+Create Archaeology.md
+```
+
+or
+
+```text
+Create Discovery Report
+```
+
+Containing:
+
+- recurring concepts
+- recurring workflows
+- recurring abstractions
+- recurring data structures
+- recurring agent roles
+- recurring skill patterns
+- recurring narrative patterns
+- recurring orchestration patterns
+
+Across:
+
+- agents
+- skills
+- plugins
+- docs
+- workflows
+- inventories
+
+The goal would be to identify:
+
+```text
+Level 1
+Files
+
+Level 2
+Systems
+
+Level 3
+Capabilities
+
+Level 4
+Meta-Capabilities
+
+Level 5
+Chozen Core
+```
+
+Because I strongly suspect Chozen is already present in pieces.
+
+The archives likely contain:
+
+- story engines
+- worldbuilding engines
+- workflow engines
+- orchestration engines
+- analysis engines
+- evolution engines
+- organizational engines
+- export engines
+
+What doesn't exist yet is the unified model connecting them.
+
+The most valuable next deliverable is probably not another folder structure or bootstrap script.
+
+It's a comprehensive **Ecosystem Synthesis Report** that answers:
+
+1. What capabilities already exist?
+2. What capabilities are duplicated?
+3. What capabilities are missing?
+4. What patterns recur most often?
+5. What abstractions appear across agents, skills, and plugins?
+6. What would remain if we removed implementation details and kept only the conceptual architecture?
+7. Is that architecture Chozen?
+
+If the answer is yes, then Chozen becomes the distilled operating system extracted from the ecosystem rather than a new project layered on top of it.
+
+And based on everything you've shown so far, I suspect the strongest parts of Chozen are already hiding in those ZIPs waiting to be unified rather than created from scratch.
+
+--- [user] ---
+well based on 
+
+--- [tool] ---
+The file contents provided above are truncated/partial snippets. The complete content for these files IS accessible via querying.
+
+If the user asks a question related to these files, and the provided snippets do not clearly answer it, you **MUST** use the `file_search` tool to search the full document contents before responding.
+
+## How to invoke the file_search tool
+If the user's query isn't sufficiently answered by the provided snippets, parsed text, or images, you should invoke `file_search.msearch`.
+To search the full content of the available files, you **must** send one message with recipient `to=file_search.msearch` in the analysis channel. Your message should be structured exactly as follows:
+```
+{
+  'queries': ['Example query 1', 'Example query 2']  // List of up to five queries to search for.
+}
+```
+
+Carefully balance the number of `file_search` calls and the quality of your response with the latency incurred by `file_search` calls.
+
+Important guidelines for query formatting:
+- Your message must be a valid JSON object. Do not include any extraneous text, backticks, markdown formatting, or comments beyond what is shown.
+- The `queries` field must be a list of strings.
+- One of the queries **MUST** exactly match the user's original question, but stripped of any extraneous details, and with ambiguous references clearly resolved using context from the conversation. It **MUST** be a complete sentence.
+- Even if you suspect the user meant something else, one query **MUST** still be their original question.
+
+## How to handle results from file_search
+The file search tool will respond with the relevant search results from the full files. After you receive these results:
+- Carefully evaluate each result to determine its relevance and quality.
+- Use the high-quality and relevant results to inform your answer to the user's question.
+- When possible, reuse information from prior file_search results and avoid repeating identical queries.
+
+## Tool usage instructions and ordering
+When the user asks a question, carefully consider whether the provided snippets sufficiently answer the query, whether you need to invoke `file_search.msearch`, or another available tool (such as `web`, if available) should be used instead.
+
+Tool-ordering Guidelines:
+1. For queries related to uploaded files, if snippets are insufficient, strongly prefer invoking `file_search.msearch` over other tools.
+    - Avoid using `web.run`, `python` analysis, or any other tools until you have either:
+        - Confirmed with high confidence the answer is not in the files, or
+        - Have high confidence `file_search_tool` queries are not sufficient to answer the query.
+2. Avoid usage of `web_search/web.run` for queries related to uploaded files
+    - Carefully consider whether the user's query is better answered by web search results rather than available snippets or results from `file_search_tool`.
+    - Unless the user's query is clearly unrelated to the uploaded files, prefer using `f
+
+--- [assistant] ---
+Based on the ZIP, the TXT, the agent ecosystem, the skills ecosystem, AvaTarArTs, ichoTaKu, Suno, TrashCats, and the evolution of this conversation...
+
+I think current Chozen is **pointing in the right direction but solving the wrong problem.**
+
+Current Chozen says:
+
+```text
+Input
+ ↓
+Universe
+ ↓
+Characters
+ ↓
+Lore
+ ↓
+Scenes
+ ↓
+Stories
+ ↓
+Exports
+```
+
+The files in the ZIP reflect that exactly:
+
+- README → Narrative Reality Engine
+- VISION → reusable narrative assets
+- SKILL → Universe → Character → Relationship → Lore → Scene → Story → Output
+- ARCHITECTURE → Discovery → Universe → Character → Relationship → Lore → Scene → Story → Cinematic → Exports
+
+That's clean.
+
+But it's still fundamentally a **story creation architecture**.
+
+---
+
+# What the archives actually reveal
+
+The archives reveal something larger.
+
+Across everything:
+
+- TrashCats
+- HeartBreak Alley
+- Feather Fang
+- Suno tracks
+- Capability Atlas
+- Ecosystem Intelligence
+- Integrated Evolution
+- Content Consolidator
+- Agent Architect
+- Retrieval Augmented Grief
+- Dataset Heartbreak
+- Leaderboard Rat
+
+...the recurring artifact is not stories.
+
+The recurring artifact is:
+
+```text
+Meaning Systems
+```
+
+You repeatedly create:
+
+```text
+Symbol
+ ↓
+Theme
+ ↓
+Identity
+ ↓
+Narrative
+ ↓
+Artifact
+```
+
+not
+
+```text
+Narrative
+ ↓
+Artifact
+```
+
+---
+
+# The biggest missing directory
+
+If I could add ONE thing to Chozen today:
+
+```text
+meaning/
+```
+
+Example:
+
+```text
+chozen/
+
+meaning/
+├── themes/
+├── symbols/
+├── motifs/
+├── archetypes/
+├── emotional-systems/
+└── metaphors/
+```
+
+Because:
+
+TrashCats is not really about raccoons.
+
+It's about:
+
+```text
+abandonment
+resilience
+dark humor
+finding value in discarded things
+```
+
+The raccoon is merely the avatar.
+
+---
+
+# The second missing directory
+
+```text
+intelligence/
+```
+
+Not generation.
+
+Understanding.
+
+```text
+intelligence/
+├── capability-atlas.md
+├── ecosystem-intelligence.md
+├── continuity-engine.md
+├── narrative-intelligence.md
+├── contradiction-detector.md
+├── theme-extractor.md
+└── symbolism-mapper.md
+```
+
+This is where the real magic from your agent ecosystem lives.
+
+---
+
+# The third missing directory
+
+```text
+artifacts/
+```
+
+Because Chozen shouldn't think:
+
+```text
+story
+```
+
+It should think:
+
+```text
+artifact
+```
+
+Examples:
+
+```text
+artifact
+├── song
+├── comic
+├── manga
+├── poster
+├── sticker
+├── graffiti
+├── lore-entry
+├── trailer
+├── video
+├── meme
+├── tshirt
+├── quote
+├── terminal-screen
+├── propaganda-poster
+└── worldbuilding-doc
+```
+
+This is exactly what happened in the TrashCats evolution.
+
+You didn't stop at a comic.
+
+You created an ecosystem of artifacts.
+
+---
+
+# What Chozen really wants to become
+
+Not:
+
+```text
+Narrative Reality Engine
+```
+
+But:
+
+```text
+Creative Reality Operating System
+```
+
+or
+
+```text
+Meaning Operating System
+```
+
+Because the ZIP already shows narrative thinking.
+
+The archives show:
+
+```text
+narrative
++
+organization
++
+intelligence
++
+evolution
++
+identity
++
+workflow
++
+capabilities
+```
+
+---
+
+# If I were rebuilding the repo today
+
+--- [user] ---
+create the missing elements
+
+--- [assistant] ---
+Based on everything we've uncovered, I'd create **seven missing foundational elements** immediately. Not placeholders. Actual conceptual pillars.
+
+# 1. meaning/
+
+This becomes the heart of Chozen.
+
+```text
+meaning/
+├── themes/
+├── symbols/
+├── motifs/
+├── archetypes/
+├── emotional-systems/
+├── metaphor-library/
+└── semantic-relationships/
+```
+
+### meaning/README.md
+
+```md
+# Meaning Layer
+
+Meaning precedes narrative.
+
+Narratives are expressions of meaning.
+
+Artifacts are expressions of narrative.
+
+The purpose of this layer is to discover:
+
+- Themes
+- Symbols
+- Motifs
+- Archetypes
+- Emotional patterns
+- Recurring metaphors
+
+before stories are created.
+
+Example:
+
+Theme:
+    Abandonment
+
+Symbol:
+    Dumpster
+
+Narrative:
+    TrashCats
+
+Artifact:
+    Poster
+```
+
+---
+
+# 2. intelligence/
+
+The strongest inheritance from your agents.
+
+```text
+intelligence/
+├── capability-atlas.md
+├── ecosystem-intelligence.md
+├── continuity-engine.md
+├── contradiction-detector.md
+├── narrative-intelligence.md
+├── symbolism-mapper.md
+├── theme-extractor.md
+└── lore-auditor.md
+```
+
+### narrative-intelligence.md
+
+```md
+# Narrative Intelligence
+
+Purpose:
+
+Evaluate narrative quality.
+
+Questions:
+
+- Are motivations believable?
+- Are stakes clear?
+- Is conflict escalating?
+- Is emotional progression coherent?
+- Does the ending satisfy the premise?
+
+Output:
+
+Narrative Health Score
+```
+
+---
+
+# 3. evolution/
+
+Pulled directly from Integrated Evolution.
+
+```text
+evolution/
+├── capability-gaps.md
+├── improvement-roadmap.md
+├── future-modules.md
+├── ecosystem-growth.md
+└── evolution-log.md
+```
+
+### capability-gaps.md
+
+```md
+# Capability Gaps
+
+Purpose:
+
+Identify missing capabilities.
+
+Categories:
+
+- Meaning
+- Canon
+- Narrative
+- Artifact
+- Intelligence
+- Workflow
+
+Every missing capability becomes an evolution candidate.
+```
+
+---
+
+# 4. artifacts/
+
+This is where TrashCats changed everything.
+
+```text
+artifacts/
+├── comics/
+├── manga/
+├── songs/
+├── lyrics/
+├── posters/
+├── stickers/
+├── graffiti/
+├── lore-entries/
+├── videos/
+├── trailers/
+├── memes/
+├── tshirts/
+└── propaganda/
+```
+
+### artifacts/README.md
+
+```md
+# Artifacts
+
+Artifacts are manifestations of narrative reality.
+
+Artifacts are not truth.
+
+Canon is truth.
+
+Artifacts render truth.
+```
+
+---
+
+# 5. context/
+
+This is the biggest missing layer.
+
+```text
+context/
+├── purpose.md
+├── audience.md
+├── emotional-goals.md
+├── creator-intent.md
+├── thematic-focus.md
+└── world-purpose.md
+```
+
+### creator-intent.md
+
+```md
+# Creator Intent
+
+Questions:
+
+Why does this exist?
+
+What emotion should it create?
+
+What transformation should occur?
+
+What memory should remain?
+```
+
+---
+
+# 6. visuals/
+
+Not art styles.
+
+Visual DNA.
+
+```text
+visuals/
+├── color-universes/
+├── motifs/
+├── camera-language/
+├── motion-language/
+├── lighting-language/
+└── composition-language/
+```
+
+### color-universes/trashcats.md
+
+```md
+# TrashCats
+
+HeartBreak Alley
+- Magenta
+- Cyan
+- Black
+
+Dumpsterfire
+- Orange
+- Crimson
+- Black
+
+Garbage Collector
+- Emerald
+- Rust
+- Concrete
+
+

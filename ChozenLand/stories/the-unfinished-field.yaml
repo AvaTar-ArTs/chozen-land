@@ -1,0 +1,12 @@
+story_id: the_unfinished_field
+title: The Unfinished Field
+universe: The Inkweld
+logline: >
+  A half-rendered Witness who wants to choose, not just watch, crosses
+  paths with the god whose only job is closing stories — and has to
+  decide whether becoming finished is a kind of death or the only way
+  to finally be real.
+scenes:
+  - the_unfinished_field
+  - thend_makes_his_offer
+status: seed — two linked scenes, pipeline test case proving scene-to-scene traversal

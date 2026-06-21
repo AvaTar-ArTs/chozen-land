@@ -1,0 +1,23 @@
+scene_id: thend_makes_his_offer
+title: Thend Makes His Offer
+emotion: wary curiosity, the vertigo of being offered a choice that sounds like a trap
+location: the edge of the unfinished field, where the grass thins into bare page
+characters:
+  - Nova-Null
+  - Thend, the Last Page
+conflict: >
+  Thend steps fully into frame for the first time and offers Nova-Null
+  the one thing she's never had: a real choice. Not whether to be
+  Witnessed — whether to Witness something herself, and accept that
+  doing so will make it, and her, irreversibly real.
+story_purpose: >
+  turns the cosmology into a personal stake — Nova-Null must decide
+  whether becoming finished is a kind of death (Askara's fear) or the
+  only way to actually exist (Thend's offer)
+visual_language: >
+  the grass-figures behind her finally stop turning to look, as if
+  holding their breath; Thend's page-edges momentarily still, fully
+  formed, for the first time not mid-turn
+links:
+  - target: the_unfinished_field
+    type: branches_from

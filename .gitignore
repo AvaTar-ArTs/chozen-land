@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+generated/
+renders/
+output/
+*.zip
+.DS_Store
+Comicfy.ai/
+.tmp/
+.worktrees/
